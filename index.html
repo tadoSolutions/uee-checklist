@@ -254,14 +254,14 @@ details.help ul{margin:0;padding:0 16px 14px 34px;display:flex;flex-direction:co
 .src th{font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;color:var(--faint);border-top:0}
 .bm{display:inline-flex;align-items:center;gap:8px;border:1px dashed var(--accent);border-radius:8px;padding:8px 14px;color:var(--accent);font-weight:600;text-decoration:none;cursor:grab;background:var(--accent-soft)}
 .upd-live{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:8px;background:var(--focus);font-size:.88rem}
-.bar{height:8px;border-radius:999px;background:var(--track);overflow:hidden}
-.bar i{display:block;height:100%;background:var(--accent);transition:width .4s}
+.upd-bar{height:8px;border-radius:999px;background:var(--track);overflow:hidden}
+.upd-bar i{display:block;height:100%;background:var(--accent);transition:width .4s}
 .hub{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
 .hub .panel{padding:16px 18px;display:flex;flex-direction:column;gap:10px}
 .hub .choice{display:flex;flex-direction:column;gap:10px}
 .hub .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .hub select{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;max-width:100%}
-.ok{color:var(--ok)} .bad{color:var(--ns)}
+.msg-ok{color:var(--ok)} .msg-bad{color:var(--ns)}
 .small{font-size:.8rem;color:var(--muted)}
 .errs{margin:0;padding-left:18px;font-size:.8rem;color:var(--ns);max-height:160px;overflow:auto}
 
@@ -940,7 +940,7 @@ function paintSheet(){
   const live = statusLive(), pct = live && STATUS.total ? Math.round(100 * STATUS.done / STATUS.total) : 0;
   s.innerHTML = `<div class="panel" role="dialog" aria-modal="true" aria-labelledby="sheet-h">
     <h2 id="sheet-h">Update the checklist <button type="button" class="iconbtn close" aria-label="Close">✕</button></h2>
-    ${STATUS ? `<div class="upd-live" role="status"><span class="${STATUS.state === 'failed' && !live ? 'bad' : ''}">${esc(statusText())}</span>${live ? `<div class="bar"><i style="width:${pct}%"></i></div>` : ''}</div>` : ''}
+    ${STATUS ? `<div class="upd-live" role="status"><span class="${STATUS.state === 'failed' && !live ? 'msg-bad' : ''}">${esc(statusText())}</span>${live ? `<div class="upd-bar"><i style="width:${pct}%"></i></div>` : ''}</div>` : ''}
     <ol>
       <li>Open one of the sites below in Chrome (signed in) and click the <b>Update checklist</b> bookmark on it.</li>
       <li>A small update window opens and reads that site. Keep the tab and the window open until it says it's done.</li>
@@ -976,11 +976,11 @@ async function hubStart(){
   HUB.step = SITE_OF(HUB.from);
   if (!HUB.step || !window.opener) return hubPaint(`<div class="panel"><h2>Start from a site</h2><p>Open AssessApp, the SharePoint calendar or aXcelerate in Chrome and click the <b>Update checklist</b> bookmark there.</p></div>`);
   try { const v = (await FB.get(FB.ref('uee/config'))).val() || {}; CONFIG = {aliases: v.aliases ? JSON.parse(v.aliases) : {}, noew: v.noew ? JSON.parse(v.noew) : []}; }
-  catch (e) { return isDenied(e) ? denied() : hubPaint(`<div class="panel"><p class="bad">Could not reach the database: ${esc(e.message || e)}</p></div>`); }
+  catch (e) { return isDenied(e) ? denied() : hubPaint(`<div class="panel"><p class="msg-bad">Could not reach the database: ${esc(e.message || e)}</p></div>`); }
   hubPaint(`<div class="panel"><h2>${STEP_NAME[HUB.step]}</h2><div id="hub-body" class="small">Connecting to the ${STEP_NAME[HUB.step]} tab…</div></div>`);
   window.addEventListener('message', hubMessage);
   hubSend({t:'uee-hello'});
-  HUB.timer = setTimeout(() => hubBody(`<p class="bad">The ${STEP_NAME[HUB.step]} tab did not answer. Reload that tab and click the bookmark again.</p>`), 6000);
+  HUB.timer = setTimeout(() => hubBody(`<p class="msg-bad">The ${STEP_NAME[HUB.step]} tab did not answer. Reload that tab and click the bookmark again.</p>`), 6000);
   window.addEventListener('beforeunload', e => { if (HUB.busy) { e.preventDefault(); e.returnValue = ''; } });
 }
 async function hubMessage(e){
@@ -998,13 +998,13 @@ async function hubMessage(e){
     HUB.busy = false;
     await setStatus({state:'failed', message: d.message});
     hubSend({t:'uee-saved'});
-    return hubBody(`<p class="bad">${esc(d.message)}</p><p>Fix that in the ${STEP_NAME[HUB.step]} tab, then click the bookmark again.</p>`);
+    return hubBody(`<p class="msg-bad">${esc(d.message)}</p><p>Fix that in the ${STEP_NAME[HUB.step]} tab, then click the bookmark again.</p>`);
   }
 }
 async function hubChoose(){
   if (HUB.step !== 'assessapp') return hubRun({});
   const cal = await readJSON('uee/raw/calendar');
-  if (!cal) return hubBody('<p class="bad">Read the SharePoint calendar first: open it and click the bookmark there.</p>');
+  if (!cal) return hubBody('<p class="msg-bad">Read the SharePoint calendar first: open it and click the bookmark there.</p>');
   const data = await readJSON('uee/data'); if (data) loadData(data);
   const everyone = Object.keys(UEEBuild.makeAssessJob(cal, CONFIG.aliases).unitsFor).length;
   const ws = data ? data.workshops.filter(w => w.students.length) : [];
@@ -1044,12 +1044,12 @@ async function hubRun(opts){
     hubSend({t:'uee-run', code, job, step: {site: HUB.step, partial: !!opts.partial, label: opts.label || ''}});
   } catch (e) {
     HUB.busy = false;
-    hubBody(`<p class="bad">${esc(e.message || e)}</p>`);
+    hubBody(`<p class="msg-bad">${esc(e.message || e)}</p>`);
   }
 }
 function hubProgress(){
   const P = HUB.P || {}, pct = P.total ? Math.round(100 * P.done / P.total) : 0;
-  hubBody(`<div class="upd-live" role="status"><span>${esc(P.phase || 'working')}${P.total ? ` · ${P.done}/${P.total}` : ''}</span><div class="bar"><i style="width:${pct}%"></i></div></div>
+  hubBody(`<div class="upd-live" role="status"><span>${esc(P.phase || 'working')}${P.total ? ` · ${P.done}/${P.total}` : ''}</span><div class="upd-bar"><i style="width:${pct}%"></i></div></div>
     <p class="small">Keep this window and the ${STEP_NAME[HUB.step]} tab open until it's done.</p>
     ${P.err && P.err.length ? `<ul class="errs">${P.err.slice(-5).map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}`);
   if (Date.now() - HUB.lastWrite > 4000) { HUB.lastWrite = Date.now(); setStatus({state:'running', phase: P.phase || '', done: P.done || 0, total: P.total || 0}); }
@@ -1084,7 +1084,7 @@ async function hubSave(r, P, step){
     hubSend({t:'uee-saved'});
     const errs = (P && P.err) || [];
     await setStatus({state:'done', message: note + (errs.length ? ` · ${errs.length} problem${errs.length > 1 ? 's' : ''}` : '')});
-    hubBody(`<p class="ok" style="font-weight:600;margin:0">Done. The checklist is updated (${esc(note)}).</p>
+    hubBody(`<p class="msg-ok" style="font-weight:600;margin:0">Done. The checklist is updated (${esc(note)}).</p>
       ${next ? `<p style="margin:0">${esc(next)}</p>` : ''}
       ${HUB.step !== 'axcelerate' && rep.missing.length ? `<p class="small">Not found in AssessApp (${rep.missing.length}): ${esc(rep.missing.join(', '))}. A misspelt calendar name needs an alias.</p>` : ''}
       ${errs.length ? `<p class="small">Problems while reading:</p><ul class="errs">${errs.slice(0, 20).map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
@@ -1093,7 +1093,7 @@ async function hubSave(r, P, step){
   } catch (e) {
     HUB.busy = false;
     await setStatus({state:'failed', message: 'saving failed: ' + (e.message || e)});
-    hubBody(`<p class="bad">Saving failed: ${esc(e.message || e)}</p><p>Click the bookmark in the ${STEP_NAME[HUB.step]} tab again: the results are kept there until they're saved.</p>`);
+    hubBody(`<p class="msg-bad">Saving failed: ${esc(e.message || e)}</p><p>Click the bookmark in the ${STEP_NAME[HUB.step]} tab again: the results are kept there until they're saved.</p>`);
   }
 }
 
@@ -1112,8 +1112,8 @@ function importStart(){
       if (b.meta) await FB.set(FB.ref('uee/meta'), b.meta);
       CONFIG = {aliases: b.config.aliases || {}, noew: b.config.noew || []};
       const rep = await rebuild();
-      msg.innerHTML = `<span class="ok">Imported: ${rep.workshops} workshops, ${rep.rosters} rosters, ${rep.learners} learners.</span> <a href="${location.pathname}">Open the checklist</a>`;
-    } catch (err) { msg.innerHTML = `<span class="bad">Import failed: ${esc(err.message || err)}</span>`; }
+      msg.innerHTML = `<span class="msg-ok">Imported: ${rep.workshops} workshops, ${rep.rosters} rosters, ${rep.learners} learners.</span> <a href="${location.pathname}">Open the checklist</a>`;
+    } catch (err) { msg.innerHTML = `<span class="msg-bad">Import failed: ${esc(err.message || err)}</span>`; }
   });
 }
 
