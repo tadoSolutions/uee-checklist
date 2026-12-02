@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Microsoft sign-in</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="font:15px system-ui,sans-serif;padding:24px">
+<p>Signed in. This window closes by itself.</p>
+<script>
+// Redirect page for the Outlook calendar sign-in (outlook.js): hands the code back to the checklist and closes.
+(function(){
+  var m = {t: 'uee-auth', q: location.search};
+  try { if (window.opener) window.opener.postMessage(m, location.origin); } catch (e) {}
+  try { var bc = new BroadcastChannel('uee-auth'); bc.postMessage(m); bc.close(); } catch (e) {}
+  history.replaceState(null, '', location.pathname);
+  setTimeout(function(){ window.close(); }, 400);
+})();
+</script>
+</body></html>

@@ -280,6 +280,7 @@ details.help ul{margin:0;padding:0 16px 14px 34px;display:flex;flex-direction:co
 <div class="sheet" id="sheet" hidden></div>
 
 <script src="build.js"></script>
+<script src="outlook.js"></script>
 <script>
 // Unit metadata (from "Nesting of all UEE Sorted into batches.xlsx") and practical part labels (from your batch checklists)
 const UNITS = {
@@ -817,6 +818,7 @@ async function setCancelled(wsId, name, cancelled, btn){
     if (cancelled) await FB.set(r, {ws: String(wsId), n: name, status: 'cancelled', at: new Date().toISOString()});
     else await FB.remove(r);
     rosterNote = '';
+    if (window.UEEOutlook && UEEOutlook.signedIn()) setTimeout(() => outlookRun(null, false), 1500);
   } catch (e) {
     btn.disabled = false;
     rosterNote = /permission/i.test(String(e && (e.code || e.message))) ? 'This Google account cannot change cancellations.' : 'The change could not be saved. Try again in a moment.';
@@ -950,7 +952,9 @@ function paintSheet(){
       ${row('assessapp', 'AssessApp', 'https://eim.assessapp.com/members', 'Progress, unit outcomes and porting. Pick one workshop (about a minute) or everyone (about 5 minutes).')}
       ${row('calendar', 'SharePoint calendar', 'https://eimtrainingptyltd.sharepoint.com/programs_and_courses/electrotechnology', 'Workshops and rosters. Run it first when bookings have changed.')}
       ${row('axcelerate', 'aXcelerate', 'https://eim.app.axcelerate.com/', 'Unit results and trainer for the Follow-up list. Run it after AssessApp.')}
+      ${row('outlook', 'Outlook UEE calendar', 'https://outlook.office.com/calendar/', 'Updated after every update and when you mark a cancellation (needs a Microsoft sign-in about once a day).')}
     </tbody></table>
+    <div id="sheet-outlook" class="small" style="margin:4px 0 12px"></div>
     <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
       <a class="bm" href="${bookmarkletHref()}" title="Drag me to the bookmarks bar">⟳ Update checklist</a>
       <span class="small">First time only: drag this button to Chrome's bookmarks bar (Ctrl+Shift+B shows the bar).</span>
@@ -958,9 +962,45 @@ function paintSheet(){
   </div>`;
   s.querySelector('.close').onclick = closeUpdate;
   s.querySelector('.bm').onclick = e => e.preventDefault();
+  const so = s.querySelector('#sheet-outlook');
+  if (so && !OUTLOOK_BUSY) { so.innerHTML = '<button type="button" class="btn ghost">Update Outlook calendar now</button>'; so.querySelector('button').onclick = () => outlookRun(so, true); }
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.getElementById('sheet').hidden) closeUpdate(); });
 document.getElementById('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') closeUpdate(); });
+
+
+// ---------- Outlook "UEE" calendar (outlook.js) ----------
+// Runs after every update (in the update window) and after a cancellation is marked on this page. Without a valid
+// Microsoft sign-in it shows a button instead (sign-in needs a click: it opens a popup).
+let OUTLOOK_BUSY = null;
+function outlookRun(el, interactive){
+  if (!window.UEEOutlook) return Promise.resolve();
+  if (OUTLOOK_BUSY) return OUTLOOK_BUSY;
+  const show = html => { if (el) el.innerHTML = html; };
+  const button = (msg) => {
+    show(`${msg ? `<span class="${/fail|could/i.test(msg) ? 'msg-bad' : ''}">${esc(msg)}</span> ` : ''}<button type="button" class="btn ghost" data-outlook>Update Outlook calendar</button>`);
+    el && el.querySelector('[data-outlook]')?.addEventListener('click', () => outlookRun(el, true));
+  };
+  OUTLOOK_BUSY = (async () => {
+    try {
+      let token = await UEEOutlook.silentToken();
+      if (!token && !interactive) return button('Outlook UEE calendar: sign in to Microsoft to update it.');
+      show('Outlook UEE calendar: ' + (token ? 'updating…' : 'signing in…'));
+      if (!token) token = await UEEOutlook.signIn();
+      const [data, edits, intl] = await Promise.all([readJSON('uee/data'), FB.get(FB.ref('uee/rosterEdits')).then(x => x.val() || {}), readJSON('uee/raw/intl')]);
+      if (!data) throw new Error('no checklist data yet');
+      EDITS = edits;   // the freshest cancellations (same source the page listens to)
+      const r = await UEEOutlook.sync(token, data, rosterFor, intl, m => show('Outlook UEE calendar: ' + esc(m) + '…'));
+      const parts = [r.added && r.added + ' added', r.changed && r.changed + ' changed', r.removed && r.removed + ' removed', r.adopted && r.adopted + ' hand-made copies replaced'].filter(Boolean);
+      const note = parts.length ? parts.join(', ') : 'already up to date';
+      await FB.set(FB.ref('uee/meta/outlook'), {at: new Date().toISOString(), note});
+      show(`<span class="msg-ok">Outlook UEE calendar: ${esc(note)}.</span>`);
+    } catch (e) {
+      button('Outlook UEE calendar could not be updated: ' + (e.message || e));
+    } finally { OUTLOOK_BUSY = null; }
+  })();
+  return OUTLOOK_BUSY;
+}
 
 // ---------- Update window (?hub&from=<site origin>) ----------
 const HUB = {from: QS.get('from') || '', step: null, P: null, lastWrite: 0, timer: null, busy: false};
@@ -1067,6 +1107,7 @@ async function hubSave(r, P, step){
     let note = '', next = '';
     if (HUB.step === 'calendar') {
       await putJSON('uee/raw/calendar', r.workshops);
+      if (Array.isArray(r.intl)) await putJSON('uee/raw/intl', r.intl);
       note = r.workshops.length + ' workshops'; next = 'Next: AssessApp, to read progress for these rosters.';
     } else if (HUB.step === 'assessapp') {
       const [prev, prevP] = await Promise.all([readJSON('uee/raw/assessapp'), readJSON('uee/raw/porting')]);
@@ -1088,8 +1129,10 @@ async function hubSave(r, P, step){
       ${next ? `<p style="margin:0">${esc(next)}</p>` : ''}
       ${HUB.step !== 'axcelerate' && rep.missing.length ? `<p class="small">Not found in AssessApp (${rep.missing.length}): ${esc(rep.missing.join(', '))}. A misspelt calendar name needs an alias.</p>` : ''}
       ${errs.length ? `<p class="small">Problems while reading:</p><ul class="errs">${errs.slice(0, 20).map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+      <div id="hub-outlook" class="small" style="margin-top:8px"></div>
       <div class="row"><button type="button" class="btn ghost" id="hub-close">Close this window</button></div>`);
     document.getElementById('hub-close').onclick = () => window.close();
+    outlookRun(document.getElementById('hub-outlook'), false);
   } catch (e) {
     HUB.busy = false;
     await setStatus({state:'failed', message: 'saving failed: ' + (e.message || e)});
