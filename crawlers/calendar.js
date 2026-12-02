@@ -1,7 +1,6 @@
 // Runs inside a signed-in SharePoint tab (eimtrainingptyltd.sharepoint.com), started by the "Update checklist" bookmarklet.
 // Body of a function(job, P) that returns a promise. Reads the whole UEE Student Booking Calendar list via SharePoint REST,
-// keeps Caesar's BATCH/PLC events and parses rosters + cancellations. Returns the workshop list (+ times) and
-// Caesar's Internationals days.
+// keeps Caesar's BATCH/PLC events and parses rosters + cancellations. Returns the workshop list (with start/finish times).
 return (async () => {
   const TRAINER = /caesar|tado/i;
   const base = "/programs_and_courses/electrotechnology/_api/web/lists/getbytitle('UEE Student Booking Calendar')";
@@ -47,9 +46,6 @@ return (async () => {
     }
     return { id: i.Id, title: i.Title.trim(), batch, kind, start: day(i, i.EventDate), end: day(i, i.EndDate), ...(i.fAllDayEvent ? { allDay: true } : { t0: hm(i.EventDate), t1: hm(i.EndDate) }), loc: (i.Location || '').trim().replace(/^ONLINE$/, 'Online'), students, cancelled };
   });
-  // Caesar's "Internationals - Caesar" days (UEE training for international cohorts), for the Outlook calendar
-  const INTL = all.filter(i => TRAINER.test(i.Title) && /international/i.test(i.Title) && !/study break|holiday/i.test(i.Title))
-    .map(i => ({ id: i.Id, title: i.Title.trim(), start: day(i, i.EventDate), end: day(i, i.EndDate), loc: (i.Location || '').trim() }));
   P.phase = 'done'; P.total = WS.length; P.done = WS.length;
-  return { crawledAt: new Date().toISOString(), workshops: WS, intl: INTL };
+  return { crawledAt: new Date().toISOString(), workshops: WS };
 })();
