@@ -1,12 +1,12 @@
 // Runs inside a signed-in SharePoint tab (eimtrainingptyltd.sharepoint.com), started by the "Update checklist" bookmarklet.
 // Body of a function(job, P) that returns a promise. Reads the whole UEE Student Booking Calendar list via SharePoint REST,
-// keeps Caesar's BATCH/PLC events and parses rosters + cancellations. Returns the workshop list (with start/finish times).
+// keeps Caesar's BATCH/PLC events and parses rosters + cancellations. Returns the workshop list.
 return (async () => {
   const TRAINER = /caesar|tado/i;
   const base = "/programs_and_courses/electrotechnology/_api/web/lists/getbytitle('UEE Student Booking Calendar')";
   const H = { headers: { Accept: 'application/json;odata=nometadata' }, credentials: 'include' };
   P.phase = 'reading the calendar';
-  let url = base + "/items?$top=500&$orderby=EventDate asc&$select=Id,Title,EventDate,EndDate,Location,Description,fAllDayEvent";
+  let url = base + "/items?$top=500&$orderby=EventDate asc&$select=Id,Title,EventDate,EndDate,Location,Description";
   let all = [];
   while (url) {
     const res = await fetch(url, H);
@@ -17,9 +17,6 @@ return (async () => {
   }
   const txt = html => { const d = new DOMParser().parseFromString(html || '', 'text/html'); d.querySelectorAll('style,script').forEach(e => e.remove()); d.querySelectorAll('br,p,div,li').forEach(e => e.append('\n')); return d.body.textContent.replace(/​/g, '').replace(/[ \t ]+/g, ' '); };
   const local = iso => new Date(new Date(iso).getTime() + 10 * 3600e3).toISOString().slice(0, 10);   // Brisbane, UTC+10
-  const hm = iso => new Date(new Date(iso).getTime() + 10 * 3600e3).toISOString().slice(11, 16);
-  // all-day items are stored as UTC midnight..23:59, i.e. they have no Brisbane date shift
-  const day = (i, iso) => i.fAllDayEvent ? iso.slice(0, 10) : local(iso);
   const parseLine = l => {
     l = l.replace(/^\s*\d+\s*[.)]\s*/, '').trim();
     if (/^[A-Z\s\-]+$/.test(l) && l.length > 3) return null;   // ALL-CAPS notes, not names
@@ -44,7 +41,7 @@ return (async () => {
       const p = parseLine(l); if (!p) continue;
       (mode === 'cancel' ? cancelled : students).push(p);
     }
-    return { id: i.Id, title: i.Title.trim(), batch, kind, start: day(i, i.EventDate), end: day(i, i.EndDate), ...(i.fAllDayEvent ? { allDay: true } : { t0: hm(i.EventDate), t1: hm(i.EndDate) }), loc: (i.Location || '').trim().replace(/^ONLINE$/, 'Online'), students, cancelled };
+    return { id: i.Id, title: i.Title.trim(), batch, kind, start: local(i.EventDate), end: local(i.EndDate), loc: (i.Location || '').trim().replace(/^ONLINE$/, 'Online'), students, cancelled };
   });
   P.phase = 'done'; P.total = WS.length; P.done = WS.length;
   return { crawledAt: new Date().toISOString(), workshops: WS };
