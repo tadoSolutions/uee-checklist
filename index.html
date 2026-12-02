@@ -1,0 +1,1210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>UEE Workshop Checklist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: top bar (views + appearance) -> workshop header with prev/next -> needs attention -> cohort progress
+   -> units x learners checklist with expandable practical parts. Second view: follow-up list across past workshops. */
+:root{
+  --bg:#f4f6f7; --panel:#ffffff; --line:#d9e0e3; --line-soft:#e8edef;
+  --fg:#16232a; --muted:#5b6b73; --faint:#8a989f;
+  --accent:#0b7a80; --accent-soft:#dcefef; --focus:#eaf6f6;
+  --ok:#1f8a4c; --ok-soft:#dcf1e3; --sub:#b87500; --sub-soft:#fbecd0;
+  --ns:#c0392b; --ns-soft:#f8dedb; --ip:#2c6bb3; --ip-soft:#dde8f6; --ns-none:#eef1f2; --track:#e3e9eb;
+  --shadow:0 1px 2px rgba(22,35,42,.06),0 4px 14px rgba(22,35,42,.06);
+  --display:"Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1619; --panel:#162126; --line:#2a3a41; --line-soft:#1f2c32;
+  --fg:#e4ecef; --muted:#9aaab1; --faint:#6d7e86;
+  --accent:#4fc3c7; --accent-soft:#16383b; --focus:#173135;
+  --ok:#53c784; --ok-soft:#173a26; --sub:#e6a63a; --sub-soft:#3d2e12;
+  --ns:#ef6f61; --ns-soft:#432019; --ip:#6fa6e8; --ip-soft:#1b2d45; --ns-none:#1c282d; --track:#2b3b42;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.25); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1619; --panel:#162126; --line:#2a3a41; --line-soft:#1f2c32;
+  --fg:#e4ecef; --muted:#9aaab1; --faint:#6d7e86;
+  --accent:#4fc3c7; --accent-soft:#16383b; --focus:#173135;
+  --ok:#53c784; --ok-soft:#173a26; --sub:#e6a63a; --sub-soft:#3d2e12;
+  --ns:#ef6f61; --ns-soft:#432019; --ip:#6fa6e8; --ip-soft:#1b2d45; --ns-none:#1c282d; --track:#2b3b42;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.25); color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:14px/1.45 var(--body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 48px}
+.wrap{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+h1,h2,h3{font-family:var(--display);font-weight:600;letter-spacing:.01em;margin:0;text-wrap:balance}
+h1{font-size:1.9rem;line-height:1.1}
+h2{font-size:1.2rem}
+.mono{font-family:var(--mono)}
+.muted{color:var(--muted)}
+.eyebrow{font:600 .72rem/1 var(--body);text-transform:uppercase;letter-spacing:.09em;color:var(--accent)}
+button,select,input{font:inherit;color:inherit}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow)}
+
+/* top bar */
+.topbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.topbar .left{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel)}
+.seg button{border:0;background:transparent;padding:6px 12px;font-size:.84rem;cursor:pointer;color:var(--muted)}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button:hover{color:var(--fg)}
+.seg button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.seg .count{display:inline-block;min-width:1.6em;margin-left:6px;padding:0 6px;border-radius:999px;background:var(--ns-soft);color:var(--ns);font-size:.72rem;font-weight:600}
+
+/* workshop header */
+/* grid, not wrapping flex: the title wraps inside its own column so the workshop selector keeps the same spot whatever the title length */
+.wshead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 24px;align-items:start}
+.title-block{display:flex;flex-direction:column;gap:8px;min-width:0}
+.title-block h1{overflow-wrap:anywhere}
+@media (max-width:760px){.wshead{grid-template-columns:minmax(0,1fr)}.wshead .wsnav{justify-content:flex-start}}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;color:var(--muted);font-size:.88rem}
+.meta b{color:var(--fg);font-weight:500}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:2px 10px;font-size:.78rem;font-weight:500}
+.pill.live{background:var(--accent-soft);color:var(--accent)}
+.pill.live::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.pill.past{background:var(--ns-none);color:var(--muted)}
+.pill.next{background:var(--ip-soft);color:var(--ip)}
+.wsnav{display:flex;align-items:center;justify-content:flex-end;gap:6px;min-width:0;max-width:100%}
+.wsnav select{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:0;width:430px;max-width:100%}
+.iconbtn{display:inline-grid;place-items:center;width:36px;height:36px;flex:none;border:1px solid var(--line);border-radius:8px;background:var(--panel);cursor:pointer;color:var(--muted)}
+.iconbtn:hover:not(:disabled){color:var(--accent);border-color:var(--accent)}
+.iconbtn:disabled{opacity:.4;cursor:default}
+
+/* needs attention */
+.attn{padding:12px 16px;display:flex;flex-direction:column;gap:10px}
+.attn-head{display:flex;align-items:baseline;gap:10px}
+.attention{display:flex;flex-wrap:wrap;gap:8px}
+.attention .item{display:flex;gap:8px;align-items:center;background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:6px;padding:5px 10px;font-size:.85rem;text-decoration:none}
+.attention .item:hover{border-color:var(--accent)}
+.attention .item.sub{border-left-color:var(--sub)} .attention .item.ns{border-left-color:var(--ns)}
+.allclear{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:.88rem}
+.allclear i{width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none}
+
+/* cohort progress */
+.sec-head{display:flex;justify-content:space-between;align-items:center;gap:10px 16px;padding:14px 16px 10px;flex-wrap:wrap}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.78rem;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.sw{width:10px;height:10px;border-radius:2px;display:inline-block}
+.learners{display:grid;grid-template-columns:minmax(170px,1fr) minmax(200px,3fr) 40px}
+.learners>div{padding:10px 16px;border-top:1px solid var(--line-soft);display:flex;align-items:center;min-width:0}
+.learners .h{font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;color:var(--faint);border-top:none;padding-block:2px 6px}
+.learners .menu-cell{padding-inline:0 8px;justify-content:flex-end}
+.lname{display:flex;flex-direction:column;line-height:1.25;min-width:0}
+.lname a{text-decoration:none;font-weight:500}
+.lname a:hover{text-decoration:underline}
+.lname small{color:var(--muted);font-size:.76rem}
+.prog{display:flex;flex-direction:column;gap:5px;width:100%;min-width:0}
+.bar{display:flex;flex:1 1 0;min-width:0;height:10px;border-radius:999px;overflow:hidden;background:var(--track)}
+.bar i{display:block;height:100%;flex:none}
+.barwrap{display:flex;align-items:center;gap:12px;width:100%}
+.barwrap b{flex:none;width:4.5ch;font-variant-numeric:tabular-nums;font-weight:600;text-align:right}
+.counts{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:.78rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.counts b{font-weight:600}
+.c-ok{background:var(--ok)} .c-sub{background:var(--sub)} .c-ns{background:var(--ns)} .c-ip{background:var(--ip)}
+.t-ok{color:var(--ok)} .t-sub{color:var(--sub)} .t-ns{color:var(--ns)} .t-ip{color:var(--ip)}
+.notfound{color:var(--ns);font-size:.76rem}
+
+/* learner menu (hidden actions) */
+.menu{position:relative}
+.menu summary{list-style:none;display:grid;place-items:center;width:28px;height:28px;border-radius:6px;cursor:pointer;color:var(--muted)}
+.menu summary::-webkit-details-marker{display:none}
+.menu summary:hover,.menu[open] summary{background:var(--bg);color:var(--fg)}
+.menu .pop{position:absolute;right:0;top:32px;z-index:20;min-width:230px;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);padding:4px;display:flex;flex-direction:column}
+.menu .pop a,.menu .pop button{display:block;text-align:left;padding:7px 10px;border-radius:5px;border:0;background:transparent;text-decoration:none;font-size:.85rem;cursor:pointer}
+.menu .pop a:hover,.menu .pop button:hover{background:var(--bg)}
+.menu .pop button.danger{color:var(--ns)}
+.menu .pop hr{border:0;border-top:1px solid var(--line-soft);margin:4px 0}
+
+/* cancelled */
+details.fold>summary{cursor:pointer;padding:12px 16px;font-family:var(--display);font-weight:600;font-size:1.05rem;list-style:none;display:flex;align-items:center;gap:8px}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::before{content:"";width:7px;height:7px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);transition:transform .15s}
+details.fold[open]>summary::before{transform:rotate(45deg)}
+details.fold .body{padding:0 16px 14px}
+.roster{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.roster li{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line-soft);padding-block:7px}
+.xbtn{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:6px;padding:3px 10px;font-size:.78rem;cursor:pointer}
+.xbtn:hover{border-color:var(--accent);color:var(--accent)}
+.xbtn:disabled{opacity:.5;cursor:progress}
+
+/* checklist grid */
+.grid-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px}
+.grid-head .tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:.8rem;color:var(--muted)}
+.gridbox{overflow:auto;max-height:calc(100vh - 32px)}
+table.grid{border-collapse:separate;border-spacing:0;width:100%;min-width:560px}
+.grid th,.grid td{border-bottom:1px solid var(--line-soft);padding:7px 10px;text-align:center;vertical-align:middle}
+.grid thead th{position:sticky;top:0;background:var(--panel);z-index:2;font-weight:600;font-size:.85rem;border-bottom:1px solid var(--line)}
+.grid th.rowh,.grid td.rowh{text-align:left;position:sticky;left:0;background:var(--panel);z-index:1;min-width:230px;max-width:320px}
+.grid thead th.rowh{z-index:3}
+.colbtn{border:0;background:transparent;cursor:pointer;padding:2px 6px;border-radius:6px;line-height:1.2;font-weight:600}
+.colbtn span{display:block;font-weight:400;font-size:.75rem;color:var(--muted)}
+.colbtn:hover{background:var(--bg)}
+.colbtn[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent)}
+.grid th .nf{display:block;font-weight:400;font-size:.7rem;color:var(--ns)}
+.grid td.focus,.grid th.focus{background:var(--focus)}
+.grid tr.unitrow td.focus{background:var(--focus)}
+.unitrow td{background:var(--bg);border-bottom:1px solid var(--line)}
+.unitrow td.rowh{background:var(--bg)}
+.unitrow .u{display:flex;gap:10px;align-items:baseline}
+.unitrow .u .mono{font-weight:500;color:var(--accent)}
+.unitrow .u span:last-child{color:var(--muted);font-size:.85rem}
+.arow .label{display:flex;align-items:center;gap:8px}
+.arow .code{font-family:var(--mono);font-size:.78rem;color:var(--faint);min-width:2.6ch}
+.toggle{border:1px solid var(--line);background:var(--panel);border-radius:4px;width:22px;height:22px;display:inline-grid;place-items:center;cursor:pointer;padding:0;flex:none}
+.toggle:hover{border-color:var(--accent);color:var(--accent)}
+.toggle svg{transition:transform .15s}
+.toggle[aria-expanded="true"] svg{transform:rotate(90deg)}
+.spacer{width:22px;flex:none}
+.partrow td{background:var(--bg);font-size:.82rem;padding-block:5px}
+.partrow td.rowh{background:var(--bg);padding-left:50px;color:var(--muted)}
+.partrow .pn{color:var(--fg);font-weight:500}
+@media (prefers-reduced-motion: reduce){.toggle svg,details.fold>summary::before{transition:none}}
+
+.chip{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:44px;padding:3px 8px;border-radius:5px;font-size:.78rem;font-weight:600;white-space:nowrap;text-decoration:none}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}
+.chip.sub{background:var(--sub-soft);color:var(--sub)}
+.chip.ns{background:var(--ns-soft);color:var(--ns)}
+.chip.ip{background:var(--ip-soft);color:var(--ip)}
+.chip.no{background:transparent;min-width:0;padding-inline:4px}
+.chip.na{background:transparent;color:var(--faint);font-weight:400;font-style:italic;min-width:0}
+.chip .qc{font-weight:400;opacity:.8;font-size:.7rem}
+.chip .att{font-weight:400;font-size:.7rem;opacity:.85}
+.dot{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--faint);opacity:.55}
+.pcell{display:inline-flex;flex-direction:column;align-items:center;gap:2px;line-height:1.15}
+.pcell small{font-size:.7rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.ticks{display:inline-flex;gap:2px}
+.ticks i{width:6px;height:6px;border-radius:1px;background:var(--line)}
+.ticks i.on{background:var(--ok)}
+
+.roster-only{padding:16px;display:flex;flex-direction:column;gap:10px;border-style:dashed;box-shadow:none}
+
+/* follow-up view */
+.filters{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;padding:14px 16px;border-bottom:1px solid var(--line-soft)}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field label{font-size:.74rem;color:var(--muted)}
+.field select,.field input[type=search]{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 10px;min-width:0}
+.field input[type=search]{width:220px;max-width:100%}
+.check{display:flex;align-items:center;gap:6px;font-size:.85rem;padding-bottom:7px}
+.fu-sum{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px 16px;padding:12px 16px}
+.fu{display:grid;grid-template-columns:minmax(180px,1fr) minmax(180px,1fr) minmax(260px,2.4fr)}
+.fu>div{padding:12px 16px;border-top:1px solid var(--line-soft);min-width:0}
+.fu .h{font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;color:var(--faint);padding-block:6px}
+.fu .when{display:flex;flex-direction:column;gap:2px;font-size:.85rem}
+.fu .when small{color:var(--muted)}
+.linkbtn{border:0;background:none;padding:0;color:var(--accent);cursor:pointer;text-align:left;font-size:.85rem}
+.linkbtn:hover{text-decoration:underline}
+.uitems{display:flex;flex-direction:column;gap:6px}
+.uitem{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.uitem .chip{min-width:52px;font-family:var(--mono);font-weight:500}
+.uitem .chip.no{background:var(--ns-none);color:var(--muted);padding-inline:8px;min-width:52px}
+.uitem span.d{font-size:.82rem;color:var(--muted)}
+.port{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:2px 0 2px 60px;padding:6px 10px;border-left:3px solid var(--sub);background:var(--sub-soft);border-radius:0 6px 6px 0;font-size:.8rem}
+.port .ptag{font-weight:600;color:var(--sub)}
+.port .pitem a{color:var(--fg);font-weight:500}
+.port small{color:var(--muted)}
+.port small a{color:var(--accent);font-weight:400}
+.movedtag{display:inline-flex;margin-top:4px;font-size:.72rem;color:var(--sub);background:var(--sub-soft);border-radius:999px;padding:1px 8px;width:max-content}
+.tag{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:1px 8px;font-size:.72rem;font-weight:600;white-space:nowrap}
+.tag.you{background:var(--accent-soft);color:var(--accent)}
+.tag.you::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.tag.other{background:transparent;color:var(--faint);border:1px solid var(--line);font-weight:500}
+.right{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap}
+.upd{display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--muted)}
+.upd .iconbtn{width:34px;height:34px}
+.upd .iconbtn.busy{color:var(--accent);border-color:var(--accent);opacity:1;cursor:progress}
+.upd .iconbtn.busy svg{animation:spin 1.2s linear infinite}
+.upd .iconbtn.failed{color:var(--ns);border-color:var(--ns)}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){.upd .iconbtn.busy svg{animation:none}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.booked{display:inline-flex;margin-top:4px;font-size:.74rem;color:var(--ip);background:var(--ip-soft);border-radius:999px;padding:1px 8px;width:max-content}
+.empty{padding:28px 16px;color:var(--muted)}
+
+/* help */
+details.help{color:var(--muted);font-size:.84rem;box-shadow:none}
+details.help ul{margin:0;padding:0 16px 14px 34px;display:flex;flex-direction:column;gap:6px;max-width:90ch}
+.loading{padding:40px 0;color:var(--muted)}
+.note{color:var(--ns);font-size:.8rem}
+
+/* sign-in, update panel and update window (hub) */
+.gate{max-width:460px;margin:12vh auto 0;padding:28px;display:flex;flex-direction:column;gap:14px;align-items:flex-start}
+.gate p{margin:0;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:8px;padding:9px 16px;font-weight:600;cursor:pointer;text-decoration:none}
+.btn.ghost{background:var(--panel);color:var(--accent)}
+.btn:disabled{opacity:.5;cursor:default}
+.who{font-size:.8rem;color:var(--muted);display:flex;align-items:center;gap:6px}
+.who .linkbtn{font-size:.8rem}
+.sheet{position:fixed;inset:0;z-index:50;background:rgba(10,18,22,.45);display:flex;align-items:flex-start;justify-content:center;padding:6vh 16px;overflow:auto}
+.sheet[hidden]{display:none}
+.sheet .panel{width:min(640px,100%);padding:20px 22px;display:flex;flex-direction:column;gap:14px}
+.sheet h2{display:flex;justify-content:space-between;align-items:center}
+.sheet ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.src{width:100%;border-collapse:collapse;font-size:.86rem}
+.src td,.src th{padding:7px 8px;border-top:1px solid var(--line-soft);text-align:left;vertical-align:top}
+.src th{font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;color:var(--faint);border-top:0}
+.bm{display:inline-flex;align-items:center;gap:8px;border:1px dashed var(--accent);border-radius:8px;padding:8px 14px;color:var(--accent);font-weight:600;text-decoration:none;cursor:grab;background:var(--accent-soft)}
+.live{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:8px;background:var(--focus);font-size:.88rem}
+.bar{height:8px;border-radius:999px;background:var(--track);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);transition:width .4s}
+.hub{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.hub .panel{padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.hub .choice{display:flex;flex-direction:column;gap:10px}
+.hub .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.hub select{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;max-width:100%}
+.ok{color:var(--ok)} .bad{color:var(--ns)}
+.small{font-size:.8rem;color:var(--muted)}
+.errs{margin:0;padding-left:18px;font-size:.8rem;color:var(--ns);max-height:160px;overflow:auto}
+
+@media (max-width:720px){
+  .learners{grid-template-columns:minmax(120px,1fr) minmax(120px,1.6fr) 36px}
+  .grid th.rowh,.grid td.rowh{min-width:170px}
+  h1{font-size:1.5rem}
+  .fu{grid-template-columns:1fr}
+  .fu .h:not(:first-child){display:none}
+  .fu>div+div{border-top:0;padding-top:0}
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><div class="loading">Loading the workshop checklist…</div></div>
+<div class="sheet" id="sheet" hidden></div>
+
+<script src="build.js"></script>
+<script>
+// Unit metadata (from "Nesting of all UEE Sorted into batches.xlsx") and practical part labels (from your batch checklists)
+const UNITS = {
+  UEEIC0047:{s:'IC47',n:'Instrumentation drawings, specs & standards'},
+  UEEIC0041:{s:'IC41',n:'Pressure measurement'},
+  UEEIC0038:{s:'IC38',n:'Density / level measurement'},
+  UEEIC0039:{s:'IC39',n:'Flow measurement'},
+  UEEIC0043:{s:'IC43',n:'Temperature measurement'},
+  UEEIC0013:{s:'IC13',n:'Discrete PLC programs'},
+  UEEIC0015:{s:'IC15',n:'Word & analogue PLC programs'},
+  UEERL0004:{s:'RL04',n:'Disconnect / reconnect control devices'},
+  UEEIC0023:{s:'IC23',n:'Install I&C cabling & tubing'},
+  UEEIC0022:{s:'IC22',n:'Install I&C apparatus'},
+  UEEIC0021:{s:'IC21',n:'Process final control elements'},
+  UEECD0045:{s:'CD45',n:'Multiple path ELV a.c. circuits'},
+  UEEEC0060:{s:'EC60',n:'Repair electronic apparatus (soldering)'},
+  UEEIC0037:{s:'IC37',n:'Weighing measurement & control'},
+  UEEIC0004:{s:'IC04',n:'Calibrate measuring instruments'},
+  UEECO0002:{s:'CO02',n:'Maintain documentation'},
+  UEECD0035:{s:'CD35',n:'Basic instruction (user manual)'},
+  UEEIC0048:{s:'IC48',n:'Verify compliance of instrumentation'},
+  UEEIC0029:{s:'IC29',n:'PID control loops'},
+  UEEIC0030:{s:'IC30',n:'Advanced PID (cascade)'},
+  UEEIC0031:{s:'IC31',n:'HMI setup'},
+  UEERE0001:{s:'RE01',n:'Sustainable practices (solar)'},
+  UEECD0043:{s:'CD43',n:'D.C. circuits'}
+};
+const BATCH_UNITS = UEEBuild.BATCH_UNITS;   // one list, shared with the update job (build.js)
+const PART_LABELS = {
+  'UEEIC0038_2':['Level – Ultrasonic Tx','Level – Bubbler','Density of solids','Density of liquids','Mass density of liquids'],
+  'UEEIC0039_2':['Flow – Chronometer','Flow – Vortex Tx','Flow – Coriolis Tx','Flow – Orifice plate'],
+  'UEEIC0041_2':['Tank level – DP','Dead weight tester','Manometer – DP'],
+  'UEEIC0043_2':['Thermocouple','TC + temperature Tx','RTDs','RTD + temperature Tx'],
+  'UEEIC0047_2':['Transmitter replacement'],
+  'UEEIC0047_3':['Bourdon tube gauge calibration']
+};
+const AA = 'https://eim.assessapp.com';
+const DOT = '<i class="dot" aria-hidden="true"></i>';
+const CHEV_L = '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M8.5 3 4.5 7l4 4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>';
+const CHEV_R = '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M5.5 3l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>';
+const DOTS = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="3" cy="8" r="1.5" fill="currentColor"/><circle cx="8" cy="8" r="1.5" fill="currentColor"/><circle cx="13" cy="8" r="1.5" fill="currentColor"/></svg>';
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtDate = d => new Date(d + 'T00:00:00').toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'});
+const fmtShort = d => new Date(d + 'T00:00:00').toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'numeric'});
+const fmtRange = (a,b) => a===b ? fmtDate(a) : fmtDate(a) + ' – ' + fmtDate(b) + ' ' + b.slice(0,4);
+const todayISO = () => { const t=new Date(); return new Date(t.getTime()-t.getTimezoneOffset()*6e4).toISOString().slice(0,10); };
+const daysBetween = (a,b) => Math.round((new Date(b+'T00:00:00') - new Date(a+'T00:00:00'))/864e5);
+
+function classify(s){
+  if(!s) return {k:'na',txt:'',tip:'Not enrolled in this assessment'};
+  if(/^Not Satisf/i.test(s)) return {k:'ns',txt:'NS',qc:/Review/.test(s)?'review':'',tip:s};
+  if(/^Satisf/i.test(s)) return {k:'ok',txt:'S',qc:/Review/.test(s)?'QC':'',tip:s};
+  if(/Submit|Await|Pending|Marking/i.test(s)) return {k:'sub',txt:'Submitted',tip:s+' (awaiting marking)'};
+  if(/Progress/i.test(s)) return {k:'ip',txt:'In prog.',tip:s};
+  return {k:'no',txt:DOT,tip:s||'Not started'};
+}
+const kindOf = t => /third party/i.test(t) ? 'Third party' : /question|q\s*&?\s*a\b/i.test(t) ? 'Q&A' : /project/i.test(t) ? 'Project' : 'Practical';
+const WORD = {ns:'NS', sub:'submitted', ip:'in progress', no:'not started'};
+
+// The assessments that count for a learner in one unit: third party reports dropped (optional for apprentices),
+// in-class/online versions of the same practical (2C / 2O) merged, keeping the better result.
+const RESULT_ORDER = {ok:5, sub:4, ns:3, ip:2, no:1, na:0};
+function itemsFor(s, u){
+  const groups = {};
+  ((s.u||{})[u]||[]).filter(a => !/third party/i.test(a.t)).forEach(a => {
+    const base = a.c.replace(/(\d)[CO]$/, '$1');
+    (groups[base] = groups[base] || []).push(a);
+  });
+  return Object.entries(groups).map(([c, list]) => {
+    const a = list.slice().sort((x,y) => RESULT_ORDER[classify(y.s).k] - RESULT_ORDER[classify(x.s).k])[0];
+    return { c, t: list.length > 1 ? a.t.replace(/\((In-Class|Online)\s+/i, '(') : a.t, a, variants: list };
+  }).sort((x,y) => x.c.localeCompare(y.c, undefined, {numeric:true}));
+}
+
+// Unit outcome from the learner's Outcomes tab. Competent / Credit Transfer / RPL completes the unit,
+// even when its activities were never started (credit transfers, graduated learners).
+// aXcelerate is checked too: a learner moved from UEE31220 to UEE31225 can look unfinished in AssessApp
+// (old-code assessments never released) while aXcelerate already records the unit as Competent / CT / RPL.
+const AX_FINAL = {C:'Competent', CT:'Credit Transfer', RPL:'RPL', RCC:'RCC'};
+function unitOutcome(s, u){
+  const r = unitOutcomeAA(s, u);
+  const ax = (s.ax || {})[u];
+  if (r.k !== 'done' && ax && AX_FINAL[ax.s])
+    return {k:'done', txt: ax.s, qc:'', tip:`aXcelerate${ax.q ? ' ' + ax.q : ''}: ${AX_FINAL[ax.s]} (AssessApp shows ${r.tip ? r.tip.replace('Unit outcome: ','') : 'it unfinished'})`};
+  return r;
+}
+function unitOutcomeAA(s, u){
+  const o = (s.o || {})[u] || '';
+  const qc = /Review$/i.test(o) ? 'QC' : '';
+  const base = o.replace(/\s+(Approved|Review|Rejected)$/i, '');
+  if (/^Credit Transfer/i.test(base)) return {k:'done', txt:'CT', qc, tip:'Unit outcome: ' + o};
+  if (/^(Recognition|RPL)/i.test(base)) return {k:'done', txt:'RPL', qc, tip:'Unit outcome: ' + o};
+  if (/^Competent/i.test(base)) return {k:'done', txt:'C', qc, tip:'Unit outcome: ' + o};
+  if (/^Not Yet Competent/i.test(base)) return {k:'ns', txt:'NYC', qc, tip:'Unit outcome: ' + o};
+  if (/^Submitted/i.test(base)) return {k:'sub', txt:'Submitted', qc:'', tip:'Unit outcome submitted, waiting to be finalised'};
+  if (/Progress/i.test(base)) return {k:'ip', txt:'In prog.', qc:'', tip:'Unit outcome: ' + o};
+  return {k: o ? 'no' : '', txt: o ? DOT : '', qc:'', tip: o ? 'Unit outcome: ' + o : ''};
+}
+function unitsOfWorkshop(w){
+  const us = new Set(BATCH_UNITS[w.batch] || []);
+  if (/PLC/i.test(w.title)) BATCH_UNITS.PLC.forEach(u => us.add(u));
+  return [...us];
+}
+
+let DATA = null, current = null, VIEW = 'workshop', FOCUS = null;
+const FU = {batch:'all', since:'all', q:'', sort:'units', nsOnly:false, mineOnly:false, portOnly:false};
+const PORT_WORD = s => /^Satisf/.test(s) ? 'satisfactory' : /^Not Satisf/.test(s) ? 'not satisfactory' : /Submit/.test(s) ? 'submitted' : 'answers started';
+function portLine(r, x){
+  if (!x.port || !x.port.length) return '';
+  const where = r.s.newCode ? 'Port to UEE31225' : 'Port once a UEE31225 enrolment exists in AssessApp';
+  return `<div class="port"><span class="ptag">${where}</span>${x.port.map(p =>
+    `<span class="pitem"><a href="${AA}/activities/${p.oldAct}/sections/information" target="_blank" rel="noopener" title="Old UEE31220 copy: ${esc(p.old)}. Open to see the answers.">${esc(kindOf(p.t))}${p.c ? ' (A' + esc(p.c) + ')' : ''}</a> <small>old: ${esc(PORT_WORD(p.old))}${p.newAct ? ` · <a href="${AA}/activities/${p.newAct}/sections/information" target="_blank" rel="noopener">new copy</a>` : ''}</small></span>`).join('')}</div>`;
+}
+
+// Was this unfinished unit part of the workshop the learner booked with Caesar?
+// aXcelerate's unit-to-workshop link wins (it names the trainer); without one, the calendar booking decides.
+function bookedWith(r, x){
+  const b = (r.s.ax || {})[x.u];
+  if (b && b.wb) {
+    if (/Caesar\s+Tado/i.test(b.wb)) return {k:'you', txt:'With you', tip:'aXcelerate: booked in your ' + b.wb.replace(/\s*Caesar\s+Tado/i,'') + ' workshop'};
+    const who = (b.wb.match(/([A-Z][a-z]+(?: [A-Z][a-z]+)+)\s*$/) || [])[1] || 'another trainer';
+    return {k:'other', txt:who, tip:'aXcelerate: booked with ' + b.wb};
+  }
+  return {k:'you', txt:'With you', tip:`Part of your ${batchName(x.w)} workshop (${fmtShort(x.w.end)}) on the calendar. aXcelerate has no workshop link for this unit.`};
+}
+
+// Appearance: auto follows the device; light/dark pin the page. Remembered in this browser only.
+let themeMode = 'auto';
+const hostTheme = document.documentElement.getAttribute('data-theme');
+try { themeMode = localStorage.getItem('uee-theme') || 'auto'; } catch(_) {}
+function applyTheme(mode){
+  themeMode = mode;
+  const root = document.documentElement;
+  if (mode !== 'auto') root.setAttribute('data-theme', mode);
+  else if (hostTheme) root.setAttribute('data-theme', hostTheme);
+  else root.removeAttribute('data-theme');
+  try { localStorage.setItem('uee-theme', mode); } catch(_) {}
+  document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === mode));
+}
+if (themeMode !== 'auto') applyTheme(themeMode);
+
+function chooseDefault(ws){
+  const today = todayISO();
+  const crawled = ws.filter(w => DATA.records[w.id]);
+  const live = crawled.find(w => w.start <= today && w.end >= today);
+  if (live) return live.id;
+  const past = crawled.filter(w => w.end < today).sort((a,b)=>b.end.localeCompare(a.end));
+  if (past.length) return past[0].id;
+  return (crawled[0] || ws[0]).id;
+}
+function status(w){
+  const t = todayISO();
+  if (w.start <= t && w.end >= t) return ['live','In session'];
+  if (w.end < t) return ['past','Past'];
+  return ['next','Upcoming'];
+}
+function batchName(w){
+  if (w.batch === 'PLC') return 'PLC ' + (w.kind || 'Block');
+  return 'Batch ' + w.batch + (w.kind ? ' ' + w.kind : '');
+}
+
+// ---------- top bar ----------
+function topbar(){
+  const n = followUpRows().length;
+  return `<div class="topbar">
+    <div class="left">
+      <span class="eyebrow">UEE Domestic · workshop checklist</span>
+      <div class="seg" role="group" aria-label="View">
+        <button type="button" data-view="workshop" aria-pressed="${VIEW==='workshop'}">Workshop</button>
+        <button type="button" data-view="follow-up" aria-pressed="${VIEW==='follow-up'}">Follow-up${n?`<span class="count">${n}</span>`:''}</button>
+      </div>
+    </div>
+    <div class="right">
+      <div class="upd" id="upd"><span id="update-status" class="sr" role="status"></span><button type="button" class="iconbtn" id="update-btn" aria-label="Update data" title="Update data" aria-haspopup="dialog"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M13.6 1.8v3.3h-3.3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+      <div class="seg" role="group" aria-label="Appearance">
+        ${['auto','light','dark'].map(m => `<button type="button" data-mode="${m}" aria-pressed="${themeMode===m}">${m[0].toUpperCase()+m.slice(1)}</button>`).join('')}
+      </div>
+      ${USER ? `<span class="who" title="Signed in as ${esc(USER.email)}">${esc((USER.email||'').split('@')[0])} · <button type="button" class="linkbtn" id="sign-out">Sign out</button></span>` : ''}
+    </div>
+  </div>`;
+}
+
+// ---------- workshop view ----------
+function learnerMenu(w, s){
+  const id = (s.aa||[])[0];
+  const parts = [];
+  if (id) parts.push(`<a href="${AA}/members/${id}/records" target="_blank" rel="noopener">Open records in AssessApp</a>`,
+                     `<a href="${AA}/members/${id}/outcome_summary" target="_blank" rel="noopener">Open unit outcomes</a>`);
+  if (rosterDb && canEditRoster) { if (parts.length) parts.push('<hr>'); parts.push(`<button type="button" class="danger" data-cancel="${esc(s.n)}" data-ws="${w.id}">Mark cancelled for this workshop</button>`); }
+  if (!parts.length) return '';
+  return `<details class="menu"><summary aria-label="More actions for ${esc(s.n)}">${DOTS}</summary><div class="pop">${parts.join('')}</div></details>`;
+}
+
+function render(){
+  if (VIEW === 'follow-up') return renderFollowUp();
+  const ws = DATA.workshops;
+  const idx = Math.max(0, ws.findIndex(x => String(x.id) === String(current)));
+  const w = ws[idx];
+  const R = rosterFor(w);
+  const rawRec = DATA.records[w.id];
+  const rec = rawRec && {...rawRec, students: rawRec.students.filter(s => !R.manual.has(s.n))};
+  const [sk, sl] = status(w);
+  const today = todayISO();
+  const groups = [['In session', ws.filter(x=>x.start<=today&&x.end>=today)], ['Upcoming', ws.filter(x=>x.start>today)], ['Past', ws.filter(x=>x.end<today).slice().reverse()]];
+  const opts = groups.filter(g=>g[1].length).map(([g,list]) => `<optgroup label="${g}">` + list.map(x =>
+    `<option value="${x.id}" ${x.id===w.id?'selected':''}>${esc(fmtRange(x.start,x.end))} · ${esc(batchName(x))} · ${esc(x.loc)}${DATA.records[x.id]?'':' (roster only)'}</option>`).join('') + '</optgroup>').join('');
+  const fresh = rec ? 'AssessApp data as of ' + new Date(rec.crawledAt).toLocaleString('en-AU',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}) : 'No AssessApp data yet';
+
+  let html = topbar() + `
+  <header class="wshead">
+    <div class="title-block">
+      <h1 title="Calendar: ${esc(w.title)}">${esc(batchName(w))} · ${esc(w.loc)}</h1>
+      <div class="meta">
+        <span class="pill ${sk}">${sl}</span>
+        <span><b>${esc(fmtRange(w.start,w.end))}</b></span>
+        <span>${R.active.length} booked${R.cancelled.length?` · ${R.cancelled.length} cancelled`:''}</span>
+        <span>${fresh}</span>
+      </div>
+    </div>
+    <div class="wsnav">
+      <button type="button" class="iconbtn" id="prev" ${idx===0?'disabled':''} aria-label="Previous workshop" title="Previous workshop">${CHEV_L}</button>
+      <select id="ws" aria-label="Workshop">${opts}</select>
+      <button type="button" class="iconbtn" id="next" ${idx===ws.length-1?'disabled':''} aria-label="Next workshop" title="Next workshop">${CHEV_R}</button>
+    </div>
+  </header>`;
+
+  if (!rec){
+    html += `<section class="panel roster-only">
+      <h2>Roster from the booking calendar</h2>
+      ${R.active.length ? '<ul class="roster">' + R.active.map(s=>`<li><span>${esc(s.n)}${s.q?` <span class="muted">(${esc(s.q)})</span>`:''}</span>${learnerMenu(w, s)}</li>`).join('') + '</ul>' : '<p class="muted">No students booked yet.</p>'}
+      <p class="muted">Ask Claude to “refresh the workshop checklist” to pull this cohort's AssessApp records.</p>
+    </section>` + cancelledPanel(w, R) + help();
+    return paint(html);
+  }
+
+  const units = (BATCH_UNITS[w.batch] || []).filter(u => rec.students.some(s => (s.u||{})[u] || (s.o && s.o[u])));
+  const rows = units.map(u => {
+    const codes = {};
+    rec.students.forEach(s => itemsFor(s,u).forEach(it => {
+      const r = codes[it.c] = codes[it.c] || {t: it.t, variants: new Set()};
+      it.variants.forEach(v => r.variants.add(v.c));
+    }));
+    return {u, codes: Object.entries(codes).sort((a,b)=>a[0].localeCompare(b[0],undefined,{numeric:true}))
+      .map(([c,r]) => ({c, t: r.t, variants: [...r.variants].sort()}))};
+  });
+
+  // needs attention (first: it's what you act on)
+  const att = [];
+  rec.students.forEach(s => units.forEach(u => {
+    const uo = unitOutcome(s,u);
+    if (uo.k === 'done') return;
+    if (uo.k === 'sub') att.push({k:'sub', s:s.n, u, unit:true, id:(s.aa||[])[0]});
+    itemsFor(s,u).forEach(it => {
+      const k = classify(it.a.s).k;
+      if (k==='sub' || k==='ns') att.push({k, s:s.n, u, a:it.a});
+    });
+  }));
+  html += `<section class="panel attn" aria-label="Needs attention">` + (att.length
+    ? `<div class="attn-head"><h2>Needs attention</h2><span class="muted">${att.length} item${att.length>1?'s':''}</span></div>
+       <div class="attention">${att.map(x => x.unit
+        ? `<a class="item sub" href="${AA}/members/${x.id}/outcome_summary" target="_blank" rel="noopener"><span class="chip sub">Finalise</span><span><b>${esc(x.s.split(' ')[0])}</b> · <span class="mono">${UNITS[x.u]?.s||x.u}</span> unit outcome</span></a>`
+        : `<a class="item ${x.k}" href="${AA}/activities/${x.a.act}/sections/information" target="_blank" rel="noopener"><span class="chip ${x.k}">${x.k==='sub'?'To mark':'NS'}</span><span><b>${esc(x.s.split(' ')[0])}</b> · <span class="mono">${UNITS[x.u]?.s||x.u}_${esc(x.a.c)}</span> ${esc(kindOf(x.a.t))}</span></a>`).join('')}</div>`
+    : `<div class="allclear"><i></i>Nothing needs attention: no submissions to mark, unit outcomes to finalise or Not Satisfactory results.</div>`) + `</section>`;
+
+  // cohort progress
+  const sum = rec.students.map(s => {
+    const c = {ok:0,sub:0,ns:0,ip:0,no:0};
+    rows.forEach(({u, codes}) => {
+      const uo = unitOutcome(s,u);
+      if (!codes.length) { if (uo.k) c[uo.k === 'done' ? 'ok' : uo.k]++; return; }
+      const items = itemsFor(s,u);
+      codes.forEach(({c: code}) => {
+        const it = items.find(x => x.c === code);
+        if (uo.k === 'done') c.ok++;
+        else if (it) c[classify(it.a.s).k]++;
+      });
+    });
+    return {s, c, tot: c.ok+c.sub+c.ns+c.ip+c.no};
+  });
+  const cal = n => (w.students.find(x => x.n === n) || {}).q || '';
+  html += `<section class="panel" aria-label="Cohort progress">
+    <div class="sec-head"><h2>Cohort progress · ${units.length} units</h2>
+      <div class="legend">
+        <span><i class="sw c-ok"></i>Satisfactory</span><span><i class="sw c-sub"></i>Submitted</span>
+        <span><i class="sw c-ns"></i>Not satisfactory</span><span><i class="sw c-ip"></i>In progress</span>
+        <span><i class="sw" style="background:var(--track)"></i>Not started</span>
+      </div></div>
+    <div class="learners">
+      <div class="h">Learner</div><div class="h">Assessments in this batch</div><div class="h"></div>
+      ${sum.map(({s,c,tot}) => {
+        const pct = x => tot ? (100*x/tot).toFixed(1) : 0;
+        const done = tot ? Math.round(100*c.ok/tot) : 0;
+        const id = s.aa && s.aa[0];
+        const extra = [['sub','submitted'],['ns','not satisfactory'],['ip','in progress'],['no','not started']].filter(([k]) => c[k]).map(([k,l]) => `<span class="t-${k==='no'?'':k}"><b>${c[k]}</b> ${l}</span>`).join('');
+        return `<div><span class="lname">${id?`<a href="${AA}/members/${id}/records" target="_blank" rel="noopener">${esc(s.n)}</a>`:esc(s.n)}<small>${esc(s.label || cal(s.n))}${!id?' <span class="notfound">· not in AssessApp</span>':''}</small></span></div>
+        <div><div class="prog"><div class="barwrap"><div class="bar" role="img" aria-label="${c.ok} of ${tot} satisfactory">
+          <i class="c-ok" style="width:${pct(c.ok)}%"></i><i class="c-sub" style="width:${pct(c.sub)}%"></i><i class="c-ns" style="width:${pct(c.ns)}%"></i><i class="c-ip" style="width:${pct(c.ip)}%"></i></div><b>${done}%</b></div>
+          <div class="counts">${tot ? `<span class="t-ok"><b>${c.ok}</b>/${tot} satisfactory</span>${extra}` : '<span>No AssessApp records for this batch</span>'}</div></div></div>
+        <div class="menu-cell">${learnerMenu(w, s)}</div>`;
+      }).join('')}
+    </div></section>`;
+
+  html += cancelledPanel(w, R);
+
+  // checklist grid
+  const allKeys = [];
+  rows.forEach(({u,codes}) => codes.forEach(({c, variants}) => { if (variants.some(v => (((rec.templates||{})[u+'_'+v]||{}).parts||[]).length)) allKeys.push(u+'_'+c); }));
+  const allOpen = allKeys.length && allKeys.every(k => OPEN.has(k));
+  const missing = s => !(s.aa||[]).length;
+  html += `<div class="grid-head"><h2>Checklist</h2><div class="tools"><span>Click a name to highlight their column</span>
+      ${allKeys.length ? `<button type="button" class="xbtn" id="expand-all" data-keys="${esc(allKeys.join(' '))}">${allOpen ? 'Collapse all practicals' : 'Expand all practicals'}</button>` : ''}</div></div>
+    <section class="panel gridbox" aria-label="Checklist"><table class="grid">
+    <thead><tr><th class="rowh">Unit · assessment</th>${rec.students.map((s,i)=>`<th scope="col" data-col="${i}"><button type="button" class="colbtn" data-focus="${esc(s.n)}" aria-pressed="${FOCUS===s.n}">${esc(s.n.split(' ')[0])}<span>${esc(s.n.split(' ').slice(1).join(' '))}</span></button>${missing(s)?'<span class="nf">Not in AssessApp</span>':''}</th>`).join('')}</tr></thead><tbody>`;
+  rows.forEach(({u,codes}) => {
+    html += `<tr class="unitrow"><td class="rowh"><div class="u"><span class="mono">${esc(UNITS[u]?.s||u)}</span><span>${esc(UNITS[u]?.n||'')}</span></div></td>${rec.students.map((s,i) => {
+      const uo = unitOutcome(s,u);
+      if (!uo.k) return `<td data-col="${i}"></td>`;
+      const cls = uo.k === 'done' ? 'ok' : uo.k;
+      const id = (s.aa||[])[0];
+      const chip = `<span class="chip ${cls}" title="${esc(uo.tip)}">${uo.txt}${uo.qc?` <span class="qc">${uo.qc}</span>`:''}</span>`;
+      return `<td data-col="${i}">${id ? `<a href="${AA}/members/${id}/outcome_summary" target="_blank" rel="noopener" style="text-decoration:none">${chip}</a>` : chip}</td>`;
+    }).join('')}</tr>`;
+    codes.forEach(({c: code, t: title, variants}) => {
+      const key = u+'_'+code;
+      const merged = variants.length > 1;
+      const tplOf = v => ((rec.templates||{})[u+'_'+v] || {parts: []}).parts;
+      const expandable = variants.some(v => tplOf(v).length);
+      html += `<tr class="arow"><td class="rowh"><div class="label">${expandable?`<button class="toggle" aria-expanded="false" data-key="${key}" aria-label="Show parts of ${esc(UNITS[u]?.s||u)} assessment ${esc(code)}"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 6.5 5 3 8.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>`:'<span class="spacer"></span>'}
+        <span class="code">${esc(code)}</span><span>${esc(kindOf(title))}${merged?' <span class="muted">(in-class or online)</span>':''}</span></div></td>
+        ${rec.students.map((s,i) => {
+          if (missing(s)) return `<td data-col="${i}"></td>`;
+          const it = itemsFor(s,u).find(x => x.c===code);
+          const a = it && it.a;
+          const uo = unitOutcome(s,u);
+          if (uo.k === 'done' && classify(a && a.s).k !== 'ok')
+            return `<td data-col="${i}"><span class="chip ok" title="Covered by the unit outcome (${esc(uo.tip.replace('Unit outcome: ',''))})">${uo.txt === 'C' ? 'Unit C' : uo.txt}</span></td>`;
+          const c = classify(a && a.s);
+          const via = merged && a && c.k !== 'no' ? (/In-Class/i.test(a.t) ? 'in-class' : /Online/i.test(a.t) ? 'online' : '') : '';
+          const cell = `<span class="pcell"><span class="chip ${c.k}" title="${esc(c.tip)}${a&&a.n>1?' · '+a.n+' attempts':''}">${c.txt}${c.qc?` <span class="qc">${c.qc}</span>`:''}${a&&a.n>1?` <span class="att">×${a.n}</span>`:''}</span>${via?`<small>${via}</small>`:''}</span>`;
+          return `<td data-col="${i}">${a && a.act ? `<a href="${AA}/activities/${a.act}/sections/information" target="_blank" rel="noopener" style="text-decoration:none">${cell}</a>` : cell}</td>`;
+        }).join('')}</tr>`;
+      if (expandable) variants.forEach(v => {
+        const vkey = u+'_'+v;
+        const parts = tplOf(v);
+        const nParts = parts.length;
+        if (!nParts) return;
+        if (merged) html += `<tr class="partrow" data-parent="${key}" hidden><td class="rowh"><span class="pn">${/C$/.test(v)?'In-class version':/O$/.test(v)?'Online version':esc(v)}</span></td>${rec.students.map((s,i)=>`<td data-col="${i}"></td>`).join('')}</tr>`;
+        for (let p=0;p<nParts;p++){
+          const nm = parts[p].nm || ('Part ' + (p+1));
+          const known = (PART_LABELS[vkey]||[])[p];
+          const generic = /^(part \d+|practical|prac|task \d+)$/i.test(nm);
+          const label = known && (generic || nParts === 1) ? `<span class="pn">${esc(nm)}</span> · ${esc(known)}` : `<span class="pn">${esc(nm)}</span>`;
+          html += `<tr class="partrow" data-parent="${key}" hidden><td class="rowh">${label}</td>
+          ${rec.students.map((s,i) => {
+            const td = x => `<td data-col="${i}">${x}</td>`;
+            if (missing(s)) return td('');
+            const it = itemsFor(s,u).find(x => x.c===code);
+            const a = ((s.u||{})[u]||[]).find(x=>x.c===v);
+            const pp = a && a.p && a.p[p];
+            if (!a) return td('<span class="chip na">n/a</span>');
+            if (merged && it && it.a !== a && classify(it.a.s).k !== 'no') return td(`<span class="chip na" title="Completing the ${/In-Class/i.test(it.a.t)?'in-class':'online'} version">other version</span>`);
+            if (!pp && (classify(a.s).k === 'ok' || unitOutcome(s,u).k === 'done')) return td(`<span class="chip ok" title="Assessment complete (${esc(a.s)})">S</span>`);
+            if (!pp || (!pp.m && !(pp.r && pp.r[0]) && !(pp.k && pp.k[0]))) return td(`<span class="chip no" title="Nothing entered yet">${DOT}</span>`);
+            const mk = pp.m==='S' ? '<span class="chip ok">S</span>' : pp.m==='NS' ? '<span class="chip ns">NS</span>' : (pp.r && pp.r[0]) ? '<span class="chip ip" title="Learner has entered evidence; no assessor mark yet">Evidence</span>' : `<span class="chip no">${DOT}</span>`;
+            const ticks = pp.k && pp.k[1] ? `<span class="ticks" title="Observation checklist: ${pp.k[0]} of ${pp.k[1]} criteria ticked">${Array.from({length:pp.k[1]},(_,j)=>`<i class="${j<pp.k[0]?'on':''}"></i>`).join('')}</span>` : '';
+            const ev = pp.r && pp.r[1] ? `<small title="Learner responses entered">${pp.r[0]}/${pp.r[1]} fields</small>` : '';
+            return td(`<span class="pcell">${mk}${ticks}${ev}</span>`);
+          }).join('')}</tr>`;
+        }
+      });
+    });
+  });
+  html += `</tbody></table></section>` + help();
+  paint(html);
+  const fi = rec.students.findIndex(s => s.n === FOCUS);
+  if (fi >= 0) document.querySelectorAll(`.grid [data-col="${fi}"]`).forEach(el => el.classList.add('focus'));
+}
+
+function help(){
+  return `<details class="panel fold help"><summary>How to read this page</summary><ul>
+    <li>Rosters come from the UEE Student Booking Calendar (your bookings). Results come from AssessApp, including inactive (graduated) accounts.</li>
+    <li>Each unit's header row shows the learner's unit outcome: C = Competent, CT = Credit Transfer, RPL. A unit with one of these counts as complete even if its activities were never started.</li>
+    <li>The best attempt per assessment is shown. ×2 marks a re-attempt and “QC” means satisfactory and awaiting quality-check review. A faint dot means not started.</li>
+    <li>Third party reports are left out because they are optional for apprentices. Where a practical has an in-class and an online version, a learner needs only one, so the better result counts.</li>
+    <li>Expand a practical to see each part: the assessor's part mark, the observation-checklist ticks, and how many evidence fields the learner has filled in.</li>
+    <li>If someone cancelled but is still on the calendar roster, open the ⋯ menu beside their name and choose “Mark cancelled”. “Restore” in the Cancelled list undoes it. Refreshes keep it.</li>
+    <li>Follow-up lists learners from your past workshops who still have unfinished units from those workshops, for support sessions or interventions.</li>
+    <li>In Follow-up, “With you” marks an unfinished unit that was part of the workshop booked with you. aXcelerate's unit-to-workshop link is used where it exists; otherwise your calendar booking. A unit aXcelerate books with another trainer shows that trainer's name instead.</li>
+    <li>The refresh icon in the top bar asks Claude Code on your PC to re-read the calendar, AssessApp and aXcelerate. It runs while Claude Code is open with Chrome signed in, and the page refreshes itself when it finishes.</li>
+  </ul></details>`;
+}
+
+// ---------- follow-up view ----------
+// Learners from past workshops (not cancelled, found in AssessApp) with units from those workshops still unfinished.
+function followUpRows(){
+  if (!DATA) return [];
+  const today = todayISO();
+  const people = {};          // AssessApp id -> row
+  const upcoming = {};        // AssessApp id -> next booking
+  for (const w of DATA.workshops) {
+    const rec = DATA.records[w.id];
+    if (!rec) continue;
+    const R = rosterFor(w);
+    for (const s of rec.students) {
+      if (R.manual.has(s.n)) continue;
+      const id = (s.aa||[])[0];
+      if (!id) continue;
+      if (w.start > today) { if (!upcoming[id] || w.start < upcoming[id].start) upcoming[id] = w; continue; }
+      if (w.end >= today) continue;                       // in session now
+      for (const u of unitsOfWorkshop(w)) {
+        const uo = unitOutcome(s, u);
+        if (uo.k === 'done') continue;
+        if (uo.k === 'sub') continue;                    // unit outcome submitted: the learner is done, it waits on your sign-off (Needs attention)
+        const items = itemsFor(s, u);
+        if (!items.length && !uo.k) continue;            // not enrolled in this unit
+        const pending = items.filter(it => classify(it.a.s).k !== 'ok');
+        // moved to UEE31225: answers given under the old code must be re-uploaded on the new-code assessment
+        // an assessment already Satisfactory on the old code stands; its new-code copy stays unreleased and is not ported
+        const port = (s.port || []).filter(p => p.u === u && !/^Satisf/i.test(p.old));
+        if (items.length && !pending.length && !port.length) continue;   // all assessments satisfactory; only the outcome is left (your sign-off)
+        const p = people[id] = people[id] || {id, s, units:{}, last:null, workshops:new Set()};
+        p.workshops.add(w.id);
+        if (!p.last || w.end > p.last.end) p.last = w;
+        const prev = p.units[u];
+        if (!prev || w.end > prev.w.end) p.units[u] = {u, w, uo, pending, items, port};
+      }
+    }
+  }
+  return Object.values(people).map(p => {
+    const units = Object.values(p.units).sort((a,b) => (UNITS[a.u]?.s||a.u).localeCompare(UNITS[b.u]?.s||b.u));
+    const worst = x => x.pending.some(it => classify(it.a.s).k==='ns') || x.uo.k==='ns' ? 'ns' : x.pending.some(it => classify(it.a.s).k==='sub') ? 'sub' : x.pending.some(it => classify(it.a.s).k==='ip') || x.uo.k==='ip' ? 'ip' : 'no';
+    units.forEach(x => x.k = worst(x));
+    return {...p, units, next: upcoming[p.id] || null, days: daysBetween(p.last.end, todayISO())};
+  });
+}
+
+function renderFollowUp(){
+  const html = topbar() + `
+  <header class="wshead"><div class="title-block">
+    <h1>Follow-up</h1>
+    <div class="meta"><span>Learners from your past workshops with units from those workshops still unfinished</span></div>
+  </div></header>
+  <section class="panel">
+    <div class="filters">
+      <div class="field"><label for="fu-batch">Batch</label><select id="fu-batch">
+        ${[['all','All batches'],['1','Batch 1'],['2','Batch 2'],['3','Batch 3'],['PLC','PLC']].map(([v,l])=>`<option value="${v}" ${FU.batch===v?'selected':''}>${l}</option>`).join('')}</select></div>
+      <div class="field"><label for="fu-since">Last workshop with you</label><select id="fu-since">
+        ${[['all','Any time'],['90','Within 3 months'],['180','Within 6 months'],['365','Within 12 months'],['old','More than 3 months ago']].map(([v,l])=>`<option value="${v}" ${FU.since===v?'selected':''}>${l}</option>`).join('')}</select></div>
+      <div class="field"><label for="fu-sort">Sort by</label><select id="fu-sort">
+        ${[['units','Most unfinished units'],['oldest','Longest since workshop'],['recent','Most recent workshop'],['name','Name']].map(([v,l])=>`<option value="${v}" ${FU.sort===v?'selected':''}>${l}</option>`).join('')}</select></div>
+      <div class="field"><label for="fu-q">Search</label><input type="search" id="fu-q" placeholder="Learner name" value="${esc(FU.q)}"></div>
+      <label class="check"><input type="checkbox" id="fu-mine" ${FU.mineOnly?'checked':''}> Only units booked with me</label>
+      <label class="check"><input type="checkbox" id="fu-port" ${FU.portOnly?'checked':''}> Only with answers to port</label>
+      <label class="check"><input type="checkbox" id="fu-ns" ${FU.nsOnly?'checked':''}> Only with a Not Satisfactory</label>
+    </div>
+    <div id="fu-list"></div>
+  </section>` + help();
+  paint(html);
+  renderFollowUpList();
+}
+
+function filteredFollowUp(){
+  const q = FU.q.trim().toLowerCase();
+  let rows = followUpRows().map(r => ({...r, units: r.units.filter(x => FU.batch === 'all' || (BATCH_UNITS[FU.batch]||[]).includes(x.u))}))
+    .filter(r => r.units.length);
+  if (FU.since === 'old') rows = rows.filter(r => r.days > 90);
+  else if (FU.since !== 'all') rows = rows.filter(r => r.days <= +FU.since);
+  if (q) rows = rows.filter(r => r.s.n.toLowerCase().includes(q));
+  if (FU.mineOnly) rows = rows.map(r => ({...r, units: r.units.filter(x => bookedWith(r, x).k === 'you')})).filter(r => r.units.length);
+  if (FU.nsOnly) rows = rows.filter(r => r.units.some(x => x.k === 'ns'));
+  if (FU.portOnly) rows = rows.filter(r => r.units.some(x => x.port.length));
+  const by = {units:(a,b)=>b.units.length-a.units.length||b.days-a.days, oldest:(a,b)=>b.days-a.days, recent:(a,b)=>a.days-b.days, name:(a,b)=>a.s.n.localeCompare(b.s.n)}[FU.sort];
+  return rows.sort(by);
+}
+
+function renderFollowUpList(){
+  const el = document.getElementById('fu-list');
+  if (!el) return;
+  const rows = filteredFollowUp();
+  const nUnits = rows.reduce((t,r) => t + r.units.length, 0);
+  const UNIT_WORD = {ip:'unit in progress', ns:'unit not yet competent', no:'unit not started'};
+  const AX_WORD = {CA:'continuing', NYS:'not yet started'};
+  const detail = (x, r) => (x.pending.length
+    ? x.pending.map(it => `${kindOf(it.t)} ${WORD[classify(it.a.s).k]}`).join(' · ')
+    : (UNIT_WORD[x.uo.k] || 'no assessments started'))
+    + (r && r.s.ax && r.s.ax[x.u] ? ` · aXcelerate: ${AX_WORD[r.s.ax[x.u].s] || r.s.ax[x.u].s}` : '');
+  el.innerHTML = `<div class="fu-sum"><span><b>${rows.length}</b> learner${rows.length===1?'':'s'} · <b>${nUnits}</b> unfinished unit${nUnits===1?'':'s'}</span>
+      ${rows.length ? `<button type="button" class="xbtn" id="fu-copy">Copy list</button>` : ''}</div>` +
+    (rows.length ? `<div class="fu"><div class="h">Learner</div><div class="h">Last workshop with you</div><div class="h">Unfinished units</div>
+      ${rows.map(r => `<div><span class="lname"><a href="${AA}/members/${r.id}/records" target="_blank" rel="noopener">${esc(r.s.n)}</a><small>${esc(r.s.label||'')}</small></span>
+          ${r.next ? `<span class="booked">Booked again ${esc(fmtShort(r.next.start))}</span>` : ''}
+          ${r.s.port ? `<span class="movedtag" title="${r.s.newCode ? 'Old UEE31220 assessments can no longer be completed; answers must be re-uploaded on the UEE31225 copies.' : 'Transferred to UEE31225 in aXcelerate, but AssessApp only has the old UEE31220 enrolment. Ask admin to add the new-code enrolment.'}">${r.s.newCode ? 'Moved to UEE31225' : 'UEE31225 missing in AssessApp'}</span>` : ''}</div>
+        <div class="when"><button type="button" class="linkbtn" data-goto="${r.last.id}">${esc(batchName(r.last))} · ${esc(r.last.loc)}</button>
+          <small>${esc(fmtShort(r.last.end))} · ${r.days} days ago</small></div>
+        <div class="uitems">${r.units.map(x => { const b = bookedWith(r, x); return `<div class="uitem"><span class="chip ${x.k}" title="${esc(UNITS[x.u]?.n||x.u)}">${esc(UNITS[x.u]?.s||x.u)}</span><span class="tag ${b.k}" title="${esc(b.tip)}">${esc(b.txt)}</span><span class="d">${esc(detail(x, r))}</span>${portLine(r, x)}</div>`; }).join('')}</div>`).join('')}
+      </div>` : `<div class="empty">No learners match these filters.</div>`);
+  const copy = document.getElementById('fu-copy');
+  copy && copy.addEventListener('click', () => {
+    const text = rows.map(r => `${r.s.n} (last workshop ${fmtShort(r.last.end)}): ` + r.units.map(x => { const b = bookedWith(r, x); return `${UNITS[x.u]?.s||x.u} – ${detail(x, r)}${b.k === 'you' ? ' (with you)' : ' (with ' + b.txt + ')'}${x.port.length ? ' [port from old code: ' + x.port.map(p => kindOf(p.t) + ' A' + p.c + ' (' + PORT_WORD(p.old) + ')').join(', ') + ']' : ''}`; }).join('; ')).join('\n');
+    const done = () => { copy.textContent = 'Copied'; setTimeout(() => copy.textContent = 'Copy list', 1600); };
+    navigator.clipboard?.writeText(text).then(done).catch(() => {
+      const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch(_) {} ta.remove();
+    });
+  });
+  el.querySelectorAll('[data-goto]').forEach(b => b.addEventListener('click', () => go('workshop', b.dataset.goto)));
+}
+
+// ---------- cancellations (artifact db, collection "rosterEdits") ----------
+// One doc per workshop + learner: rosterEdits/<workshopId>~<name-slug> = {ws, n, status:"cancelled", at}
+let EDITS = {};
+const OPEN = new Set();
+let rosterDb = null, canEditRoster = false, rosterNote = '';
+const editKey = (wsId, name) => wsId + '~' + name.replace(/[^A-Za-z0-9]+/g, '-');
+function rosterFor(w){
+  // names are corrected to the AssessApp / aXcelerate spelling; a cancellation saved under the calendar's spelling (orig) still counts
+  const isCx = s => EDITS[editKey(w.id, s.n)]?.status === 'cancelled' || (s.orig && EDITS[editKey(w.id, s.orig)]?.status === 'cancelled');
+  const manual = new Set(w.students.filter(isCx).map(s => s.n));
+  return {
+    manual,
+    active: w.students.filter(s => !manual.has(s.n)),
+    cancelled: [...w.students.filter(s => manual.has(s.n)).map(s => ({...s, manual: true})), ...w.cancelled]
+  };
+}
+function cancelledPanel(w, R){
+  if (!R.cancelled.length && !rosterNote) return '';
+  return `<details class="panel fold"><summary>Cancelled · ${R.cancelled.length}</summary><div class="body"><ul class="roster">${R.cancelled.map(s => `<li><span>${esc(s.n)} <span class="muted">${s.manual ? '· marked on this page' : '· from the calendar'}</span></span>${s.manual && rosterDb && canEditRoster ? `<button type="button" class="xbtn" data-restore="${esc(s.n)}" data-ws="${w.id}">Restore</button>` : ''}</li>`).join('')}</ul>${rosterNote ? `<p class="note">${esc(rosterNote)}</p>` : ''}</div></details>`;
+}
+async function setCancelled(wsId, name, cancelled, btn){
+  if (!rosterDb) return;
+  btn.disabled = true;
+  const r = FB.ref('uee/rosterEdits/' + editKey(wsId, name));
+  try {
+    if (cancelled) await FB.set(r, {ws: String(wsId), n: name, status: 'cancelled', at: new Date().toISOString()});
+    else await FB.remove(r);
+    rosterNote = '';
+  } catch (e) {
+    btn.disabled = false;
+    rosterNote = /permission/i.test(String(e && (e.code || e.message))) ? 'This Google account cannot change cancellations.' : 'The change could not be saved. Try again in a moment.';
+    render();
+  }
+}
+
+// ---------- Firebase: sign-in, live data, cancellations, update status ----------
+// Realtime Database (rules: only the checklist owner's Google account can read or write uee/*):
+//   uee/data {at, json}          what the page shows (built by the update window from the raw crawls)
+//   uee/raw/<source> {at, json}  last crawl of calendar | assessapp | porting | axcelerate
+//   uee/meta/<source> {at, note} when each source was last read
+//   uee/config {aliases, noew}   JSON strings: calendar spelling -> correct name; learners moved in aXcelerate without UEE31225 in AssessApp
+//   uee/rosterEdits/<key>        learners marked cancelled on this page
+//   uee/status                   progress of the update that is running (or how the last one ended)
+let USER = null, STATUS = null, META = {}, CONFIG = {aliases:{}, noew:[]};
+const QS = new URLSearchParams(location.search);
+const IS_HUB = QS.has('hub'), IS_IMPORT = QS.has('import');
+const subs = [];
+const isDenied = err => /permission/i.test(String(err && (err.code || err.message)));
+function gate(html){
+  document.getElementById('app').innerHTML = `<div class="gate panel"><span class="eyebrow">UEE Domestic · workshop checklist</span>${html}</div>`;
+  document.getElementById('sign-in')?.addEventListener('click', signIn);
+  document.getElementById('sign-out2')?.addEventListener('click', () => FB.signOut());
+}
+async function signIn(e){
+  const b = e && e.currentTarget; if (b) b.disabled = true;
+  try { await FB.signIn(); }
+  catch (err) {
+    if (b) b.disabled = false;
+    const p = document.getElementById('gate-msg');
+    if (p) p.textContent = err && err.code === 'auth/popup-blocked' ? 'The sign-in window was blocked. Allow pop-ups for this page and try again.' : 'Sign-in did not finish. Try again.';
+  }
+}
+function showSignIn(){ gate(`<h1>Sign in</h1><p>The checklist holds learner records, so it only opens for its owner's Google account.</p><button type="button" class="btn" id="sign-in">Sign in with Google</button><p class="note" id="gate-msg" role="status"></p>`); }
+function denied(){ gate(`<h1>No access</h1><p>${esc(USER && USER.email || 'This account')} cannot open the checklist. Sign out and use the Google account the checklist belongs to.</p><button type="button" class="btn ghost" id="sign-out2">Sign out</button>`); }
+
+function loadData(d){
+  if (d.learners) for (const rec of Object.values(d.records)) {
+    rec.students = rec.students.map(n => typeof n === 'string' ? (d.learners[n] || {n, aa:[], label:'', u:{}}) : n);
+    rec.templates = rec.templates || d.templates || {};
+    rec.crawledAt = rec.crawledAt || d.crawledAt;
+  }
+  const first = !DATA;
+  DATA = d;
+  if (first || !d.workshops.some(w => String(w.id) === String(current))) { current = chooseDefault(d.workshops); readHash(); }
+}
+const readJSON = async path => { const v = (await FB.get(FB.ref(path))).val(); return v && v.json ? JSON.parse(v.json) : null; };
+const putJSON = (path, obj) => FB.set(FB.ref(path), {at: new Date().toISOString(), json: JSON.stringify(obj)});
+
+function fbStart(){
+  FB.onAuthStateChanged(user => {
+    subs.splice(0).forEach(off => off());
+    USER = user; rosterDb = null; canEditRoster = false;
+    if (!user) { DATA = null; return showSignIn(); }
+    if (IS_HUB) return hubStart();
+    if (IS_IMPORT) return importStart();
+    document.getElementById('app').innerHTML = '<div class="loading">Loading the workshop checklist…</div>';
+    const on = (path, fn) => subs.push(FB.onValue(FB.ref(path), fn, err => { if (isDenied(err)) denied(); else if (path === 'uee/rosterEdits') { rosterNote = 'Cancellations marked on this page could not be loaded.'; if (DATA) rerender(); } }));
+    on('uee/data', snap => {
+      rosterDb = true; canEditRoster = true;
+      const v = snap.val();
+      if (!v || !v.json) {
+        gate(`<h1>No data yet</h1><p>Run an update: open AssessApp and click the <b>Update checklist</b> bookmark.</p><button type="button" class="btn" id="open-upd">How to update</button>`);
+        document.getElementById('open-upd').onclick = openUpdate; return;
+      }
+      try { loadData(JSON.parse(v.json)); } catch (e) { gate('<h1>Data problem</h1><p>The stored checklist data could not be read. Run an update.</p>'); return; }
+      if (VIEW === 'follow-up' && document.getElementById('fu-list')) rerender(); else render();
+    });
+    on('uee/rosterEdits', snap => { EDITS = snap.val() || {}; if (/could not be loaded/.test(rosterNote)) rosterNote = ''; if (DATA) rerender(); });
+    on('uee/status', snap => { STATUS = snap.val(); paintRefresh(); paintSheet(); });
+    on('uee/meta', snap => { META = snap.val() || {}; paintSheet(); });
+  });
+}
+
+// ---------- Update data ----------
+// The crawl runs in your own signed-in Chrome tabs. The "Update checklist" bookmarklet opens this page as a small
+// update window (?hub&from=<site>), which hands that tab the crawler for its site, receives the results, saves them
+// and rebuilds the checklist. Every open checklist page then refreshes by itself.
+const hhmm = iso => iso ? new Date(iso).toLocaleString('en-AU',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}) : '';
+const STEP_NAME = {calendar:'SharePoint calendar', assessapp:'AssessApp', axcelerate:'aXcelerate'};
+const statusLive = () => !!(STATUS && STATUS.state === 'running' && Date.now() - new Date(STATUS.at).getTime() < 3 * 60e3);
+function statusText(){
+  if (!STATUS) return '';
+  const name = STEP_NAME[STATUS.step] || STATUS.step;
+  if (statusLive()) return `Updating from ${name}: ${STATUS.phase || 'working'}${STATUS.total ? ` (${STATUS.done}/${STATUS.total})` : ''}`;
+  if (STATUS.state === 'failed') return `Last update failed (${name}, ${hhmm(STATUS.at)}): ${STATUS.message || 'unknown error'}`;
+  if (STATUS.state === 'done') return `Last update: ${name}, ${hhmm(STATUS.at)}${STATUS.message ? '. ' + STATUS.message : ''}`;
+  if (STATUS.state === 'running') return `An update from ${name} stopped answering at ${hhmm(STATUS.at)}. Click the bookmark again.`;
+  return '';
+}
+function paintRefresh(){
+  const btn = document.getElementById('update-btn'), st = document.getElementById('update-status');
+  if (!btn) return;
+  const busy = statusLive();
+  btn.classList.toggle('busy', busy);
+  btn.classList.toggle('failed', !busy && !!STATUS && STATUS.state === 'failed');
+  const msg = busy || (STATUS && STATUS.state === 'failed') ? statusText() : `Update data${DATA ? ' (AssessApp data as of ' + hhmm(DATA.crawledAt) + ')' : ''}`;
+  btn.title = msg; btn.setAttribute('aria-label', msg); st.textContent = busy ? msg : '';
+}
+// The bookmarklet: opens the update window and runs whatever crawler it hands over, only for this site's origin.
+function bookmarkletHref(){
+  const hub = location.origin + location.pathname;
+  const code = `(()=>{const O=${JSON.stringify(location.origin)},U=${JSON.stringify(hub)}+'?hub&from='+encodeURIComponent(location.origin),S=window.__uee||(window.__uee={});`
+    + `const w=window.open(U,'ueehub','popup,width=640,height=820');`
+    + `if(!w){const b=document.createElement('div');b.textContent='Allow pop-ups for this site, then click the Update checklist bookmark again.';b.style.cssText='position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:2147483647;background:#c0392b;color:#fff;padding:12px 18px;border-radius:8px;font:15px sans-serif';document.body.appendChild(b);setTimeout(()=>b.remove(),9000);return}`
+    + `if(S.on)return;S.on=1;const send=m=>{try{S.hub&&S.hub.postMessage(m,O)}catch(_){}};`
+    + `addEventListener('message',async e=>{const d=e.data;if(e.origin!==O||!d||typeof d.t!=='string'||d.t.indexOf('uee-')!==0)return;S.hub=e.source;`
+    + `if(d.t==='uee-hello')return send({t:'uee-state',busy:!!S.busy,has:!!S.res,P:S.P||null,step:S.step||null});`
+    + `if(d.t==='uee-take')return S.res&&send(S.res);if(d.t==='uee-saved'){S.res=null;return}`
+    + `if(d.t!=='uee-run'||S.busy)return;S.busy=1;S.res=null;S.step=d.step;const P=S.P={phase:'starting',done:0,total:0,err:[]};const iv=setInterval(()=>send({t:'uee-progress',P,step:S.step}),1000);`
+    + `try{const r=await new Function('job','P',d.code)(d.job,P);S.res={t:'uee-result',r,P,step:d.step}}catch(x){S.res={t:'uee-error',message:String(x&&x.message||x),P,step:d.step}}`
+    + `clearInterval(iv);S.busy=0;send(S.res)})})();`;
+  return 'javascript:' + encodeURIComponent(code);
+}
+function openUpdate(){ const s = document.getElementById('sheet'); s.hidden = false; paintSheet(); s.querySelector('.close')?.focus(); }
+function closeUpdate(){ document.getElementById('sheet').hidden = true; document.getElementById('update-btn')?.focus(); }
+function paintSheet(){
+  const s = document.getElementById('sheet'); if (!s || s.hidden) return;
+  const row = (k, site, url, what) => { const m = META[k]; return `<tr><td><a href="${url}" target="_blank" rel="noopener">${site}</a><div class="small">${what}</div></td><td>${m ? esc(hhmm(m.at)) + (m.note ? `<div class="small">${esc(m.note)}</div>` : '') : '<span class="muted">never</span>'}</td></tr>`; };
+  const live = statusLive(), pct = live && STATUS.total ? Math.round(100 * STATUS.done / STATUS.total) : 0;
+  s.innerHTML = `<div class="panel" role="dialog" aria-modal="true" aria-labelledby="sheet-h">
+    <h2 id="sheet-h">Update the checklist <button type="button" class="iconbtn close" aria-label="Close">✕</button></h2>
+    ${STATUS ? `<div class="live" role="status"><span class="${STATUS.state === 'failed' && !live ? 'bad' : ''}">${esc(statusText())}</span>${live ? `<div class="bar"><i style="width:${pct}%"></i></div>` : ''}</div>` : ''}
+    <ol>
+      <li>Open one of the sites below in Chrome (signed in) and click the <b>Update checklist</b> bookmark on it.</li>
+      <li>A small update window opens and reads that site. Keep the tab and the window open until it says it's done.</li>
+      <li>This page refreshes by itself when the update is saved.</li>
+    </ol>
+    <table class="src"><thead><tr><th>Click the bookmark on</th><th>Last read</th></tr></thead><tbody>
+      ${row('assessapp', 'AssessApp', 'https://eim.assessapp.com/members', 'Progress, unit outcomes and porting. Pick one workshop (about a minute) or everyone (about 5 minutes).')}
+      ${row('calendar', 'SharePoint calendar', 'https://eimtrainingptyltd.sharepoint.com/programs_and_courses/electrotechnology', 'Workshops and rosters. Run it first when bookings have changed.')}
+      ${row('axcelerate', 'aXcelerate', 'https://eim.app.axcelerate.com/', 'Unit results and trainer for the Follow-up list. Run it after AssessApp.')}
+    </tbody></table>
+    <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+      <a class="bm" href="${bookmarkletHref()}" title="Drag me to the bookmarks bar">⟳ Update checklist</a>
+      <span class="small">First time only: drag this button to Chrome's bookmarks bar (Ctrl+Shift+B shows the bar).</span>
+    </div>
+  </div>`;
+  s.querySelector('.close').onclick = closeUpdate;
+  s.querySelector('.bm').onclick = e => e.preventDefault();
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.getElementById('sheet').hidden) closeUpdate(); });
+document.getElementById('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') closeUpdate(); });
+
+// ---------- Update window (?hub&from=<site origin>) ----------
+const HUB = {from: QS.get('from') || '', step: null, P: null, lastWrite: 0, timer: null, busy: false};
+const SITE_OF = o => o === 'https://eimtrainingptyltd.sharepoint.com' ? 'calendar' : o === 'https://eim.assessapp.com' ? 'assessapp' : o === 'https://eim.app.axcelerate.com' ? 'axcelerate' : null;
+const hubSend = m => { try { window.opener && window.opener.postMessage(m, HUB.from); } catch (_) {} };
+const hubBody = html => { const b = document.getElementById('hub-body'); if (b) b.innerHTML = html; };
+const setStatus = s => FB.set(FB.ref('uee/status'), {step: HUB.step, ...s, at: new Date().toISOString()}).catch(() => {});
+function hubPaint(inner){
+  document.getElementById('app').innerHTML = `<div class="hub"><div class="topbar"><div class="left"><span class="eyebrow">UEE checklist · update window</span></div><span class="who">${esc(USER && USER.email || '')}</span></div>${inner}</div>`;
+}
+async function hubStart(){
+  document.title = 'Update · UEE checklist';
+  HUB.step = SITE_OF(HUB.from);
+  if (!HUB.step || !window.opener) return hubPaint(`<div class="panel"><h2>Start from a site</h2><p>Open AssessApp, the SharePoint calendar or aXcelerate in Chrome and click the <b>Update checklist</b> bookmark there.</p></div>`);
+  try { const v = (await FB.get(FB.ref('uee/config'))).val() || {}; CONFIG = {aliases: v.aliases ? JSON.parse(v.aliases) : {}, noew: v.noew ? JSON.parse(v.noew) : []}; }
+  catch (e) { return isDenied(e) ? denied() : hubPaint(`<div class="panel"><p class="bad">Could not reach the database: ${esc(e.message || e)}</p></div>`); }
+  hubPaint(`<div class="panel"><h2>${STEP_NAME[HUB.step]}</h2><div id="hub-body" class="small">Connecting to the ${STEP_NAME[HUB.step]} tab…</div></div>`);
+  window.addEventListener('message', hubMessage);
+  hubSend({t:'uee-hello'});
+  HUB.timer = setTimeout(() => hubBody(`<p class="bad">The ${STEP_NAME[HUB.step]} tab did not answer. Reload that tab and click the bookmark again.</p>`), 6000);
+  window.addEventListener('beforeunload', e => { if (HUB.busy) { e.preventDefault(); e.returnValue = ''; } });
+}
+async function hubMessage(e){
+  if (e.source !== window.opener || e.origin !== HUB.from || !e.data || typeof e.data.t !== 'string') return;
+  const d = e.data;
+  if (d.t === 'uee-state') {
+    clearTimeout(HUB.timer);
+    if (d.has) return hubSend({t:'uee-take'});                       // finished earlier but not saved yet
+    if (d.busy) { HUB.busy = true; HUB.P = d.P; return hubProgress(); } // still running from an earlier click
+    return hubChoose();
+  }
+  if (d.t === 'uee-progress') { HUB.busy = true; HUB.P = d.P; return hubProgress(); }
+  if (d.t === 'uee-result') return hubSave(d.r, d.P, d.step || {});
+  if (d.t === 'uee-error') {
+    HUB.busy = false;
+    await setStatus({state:'failed', message: d.message});
+    hubSend({t:'uee-saved'});
+    return hubBody(`<p class="bad">${esc(d.message)}</p><p>Fix that in the ${STEP_NAME[HUB.step]} tab, then click the bookmark again.</p>`);
+  }
+}
+async function hubChoose(){
+  if (HUB.step !== 'assessapp') return hubRun({});
+  const cal = await readJSON('uee/raw/calendar');
+  if (!cal) return hubBody('<p class="bad">Read the SharePoint calendar first: open it and click the bookmark there.</p>');
+  const data = await readJSON('uee/data'); if (data) loadData(data);
+  const everyone = Object.keys(UEEBuild.makeAssessJob(cal, CONFIG.aliases).unitsFor).length;
+  const ws = data ? data.workshops.filter(w => w.students.length) : [];
+  const def = data ? chooseDefault(data.workshops) : null;
+  const today = todayISO();
+  const groups = [['In session', ws.filter(x => x.start <= today && x.end >= today)], ['Upcoming', ws.filter(x => x.start > today)], ['Past', ws.filter(x => x.end < today).slice().reverse()]];
+  const opts = groups.filter(g => g[1].length).map(([g, list]) => `<optgroup label="${g}">` + list.map(x =>
+    `<option value="${x.id}" ${String(x.id) === String(def) ? 'selected' : ''}>${esc(fmtRange(x.start, x.end))} · ${esc(batchName(x))} · ${esc(x.loc)} (${x.students.length})</option>`).join('') + '</optgroup>').join('');
+  hubBody(`<div class="choice">
+    <p style="margin:0">Which learners should AssessApp be read for?</p>
+    ${ws.length ? `<div class="row"><select id="hub-ws" aria-label="Workshop">${opts}</select><button type="button" class="btn" id="hub-one">Read this workshop</button></div>` : ''}
+    <div class="row"><button type="button" class="btn ghost" id="hub-all">Read everyone (${everyone} learners, about 5 minutes)</button></div>
+  </div>`);
+  document.getElementById('hub-one')?.addEventListener('click', () => {
+    const w = ws.find(x => String(x.id) === document.getElementById('hub-ws').value);
+    const only = new Set(w.students.map(s => s.n));
+    hubRun({job: UEEBuild.makeAssessJob(cal, CONFIG.aliases, only), partial: true, label: `${batchName(w)} · ${w.loc} ${fmtShort(w.start)}`});
+  });
+  document.getElementById('hub-all').addEventListener('click', () => hubRun({job: UEEBuild.makeAssessJob(cal, CONFIG.aliases), partial: false, label: 'Everyone'}));
+}
+async function axJob(){
+  const [data, edits] = await Promise.all([readJSON('uee/data'), FB.get(FB.ref('uee/rosterEdits')).then(s => s.val() || {})]);
+  if (!data) throw new Error('No checklist data yet: run AssessApp first.');
+  loadData(data); EDITS = edits;
+  const out = {}; for (const r of followUpRows()) out[r.s.n] = r.s.axid || null;   // the Follow-up list exactly as the page shows it
+  return out;
+}
+async function hubRun(opts){
+  hubBody('Starting…');
+  try {
+    const code = await fetch('crawlers/' + HUB.step + '.js', {cache: 'no-cache'}).then(r => { if (!r.ok) throw new Error('crawler ' + r.status); return r.text(); });
+    let job = {};
+    if (HUB.step === 'assessapp') job = {...opts.job, noew: CONFIG.noew};
+    if (HUB.step === 'axcelerate') job = {learners: await axJob()};
+    HUB.busy = true; HUB.P = null;
+    await setStatus({state:'running', phase:'starting', done:0, total:0});
+    hubSend({t:'uee-run', code, job, step: {site: HUB.step, partial: !!opts.partial, label: opts.label || ''}});
+  } catch (e) {
+    HUB.busy = false;
+    hubBody(`<p class="bad">${esc(e.message || e)}</p>`);
+  }
+}
+function hubProgress(){
+  const P = HUB.P || {}, pct = P.total ? Math.round(100 * P.done / P.total) : 0;
+  hubBody(`<div class="live" role="status"><span>${esc(P.phase || 'working')}${P.total ? ` · ${P.done}/${P.total}` : ''}</span><div class="bar"><i style="width:${pct}%"></i></div></div>
+    <p class="small">Keep this window and the ${STEP_NAME[HUB.step]} tab open until it's done.</p>
+    ${P.err && P.err.length ? `<ul class="errs">${P.err.slice(-5).map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}`);
+  if (Date.now() - HUB.lastWrite > 4000) { HUB.lastWrite = Date.now(); setStatus({state:'running', phase: P.phase || '', done: P.done || 0, total: P.total || 0}); }
+}
+async function rebuild(){
+  const [cal, aa, ax, port] = await Promise.all(['calendar', 'assessapp', 'axcelerate', 'porting'].map(k => readJSON('uee/raw/' + k)));
+  const {data, report} = UEEBuild.buildData({cal: cal || [], aa, ax, port, aliases: CONFIG.aliases});
+  await putJSON('uee/data', data);
+  return report;
+}
+async function hubSave(r, P, step){
+  hubBody('Saving…');
+  const now = new Date().toISOString();
+  try {
+    let note = '', next = '';
+    if (HUB.step === 'calendar') {
+      await putJSON('uee/raw/calendar', r.workshops);
+      note = r.workshops.length + ' workshops'; next = 'Next: AssessApp, to read progress for these rosters.';
+    } else if (HUB.step === 'assessapp') {
+      const [prev, prevP] = await Promise.all([readJSON('uee/raw/assessapp'), readJSON('uee/raw/porting')]);
+      await putJSON('uee/raw/assessapp', UEEBuild.mergeLearners(prev, r, step.partial));
+      await putJSON('uee/raw/porting', UEEBuild.mergeLearners(prevP, r.porting || {learners: {}}, step.partial));
+      note = `${step.label || (step.partial ? 'Some learners' : 'Everyone')} · ${Object.keys(r.learners).length} learners`;
+      if (!step.partial) next = 'Next (optional): aXcelerate, to refresh unit results for the Follow-up list.';
+    } else {
+      await putJSON('uee/raw/axcelerate', UEEBuild.mergeLearners(await readJSON('uee/raw/axcelerate'), r, true));
+      note = Object.keys(r.learners).length + ' learners';
+    }
+    await FB.set(FB.ref('uee/meta/' + HUB.step), {at: now, note});
+    const rep = await rebuild();
+    HUB.busy = false;
+    hubSend({t:'uee-saved'});
+    const errs = (P && P.err) || [];
+    await setStatus({state:'done', message: note + (errs.length ? ` · ${errs.length} problem${errs.length > 1 ? 's' : ''}` : '')});
+    hubBody(`<p class="ok" style="font-weight:600;margin:0">Done. The checklist is updated (${esc(note)}).</p>
+      ${next ? `<p style="margin:0">${esc(next)}</p>` : ''}
+      ${HUB.step !== 'axcelerate' && rep.missing.length ? `<p class="small">Not found in AssessApp (${rep.missing.length}): ${esc(rep.missing.join(', '))}. A misspelt calendar name needs an alias.</p>` : ''}
+      ${errs.length ? `<p class="small">Problems while reading:</p><ul class="errs">${errs.slice(0, 20).map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+      <div class="row"><button type="button" class="btn ghost" id="hub-close">Close this window</button></div>`);
+    document.getElementById('hub-close').onclick = () => window.close();
+  } catch (e) {
+    HUB.busy = false;
+    await setStatus({state:'failed', message: 'saving failed: ' + (e.message || e)});
+    hubBody(`<p class="bad">Saving failed: ${esc(e.message || e)}</p><p>Click the bookmark in the ${STEP_NAME[HUB.step]} tab again: the results are kept there until they're saved.</p>`);
+  }
+}
+
+// ---------- One-time import (?import): load a bundle of crawl files into an empty database ----------
+function importStart(){
+  gate(`<h1>Import crawl data</h1><p>Choose the import bundle (crawl/firebase-import.json). This replaces the stored crawls, config and cancellations.</p>
+    <input type="file" id="imp-file" accept=".json,application/json"><p class="small" id="imp-msg" role="status"></p>`);
+  document.getElementById('imp-file').addEventListener('change', async e => {
+    const msg = document.getElementById('imp-msg'), f = e.target.files[0]; if (!f) return;
+    try {
+      msg.textContent = 'Reading…';
+      const b = JSON.parse(await f.text());
+      for (const k of ['calendar', 'assessapp', 'axcelerate', 'porting']) if (b.raw[k]) await putJSON('uee/raw/' + k, b.raw[k]);
+      await FB.set(FB.ref('uee/config'), {aliases: JSON.stringify(b.config.aliases || {}), noew: JSON.stringify(b.config.noew || [])});
+      await FB.set(FB.ref('uee/rosterEdits'), b.rosterEdits || null);
+      if (b.meta) await FB.set(FB.ref('uee/meta'), b.meta);
+      CONFIG = {aliases: b.config.aliases || {}, noew: b.config.noew || []};
+      const rep = await rebuild();
+      msg.innerHTML = `<span class="ok">Imported: ${rep.workshops} workshops, ${rep.rosters} rosters, ${rep.learners} learners.</span> <a href="${location.pathname}">Open the checklist</a>`;
+    } catch (err) { msg.innerHTML = `<span class="bad">Import failed: ${esc(err.message || err)}</span>`; }
+  });
+}
+
+// re-render without losing the follow-up search box focus
+function rerender(){ if (VIEW === 'follow-up' && document.getElementById('fu-list')) { renderFollowUpList(); const n = followUpRows().length; const b = document.querySelector('[data-view="follow-up"]'); if (b) b.innerHTML = 'Follow-up' + (n?`<span class="count">${n}</span>`:''); } else render(); }
+
+// ---------- wiring ----------
+function paint(html){ document.getElementById('app').innerHTML = html; bind(); }
+function go(view, wsId){
+  VIEW = view;
+  if (wsId) current = wsId;
+  const h = view === 'follow-up' ? '#follow-up' : '#ws-' + current;
+  try { history.replaceState(null, '', h); } catch(_) { location.hash = h.slice(1); }
+  render();
+  window.scrollTo({top: 0});
+}
+function bind(){
+  document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => go(b.dataset.view)));
+  document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => applyTheme(b.dataset.mode)));
+  document.querySelectorAll('[data-cancel]').forEach(b => b.addEventListener('click', () => setCancelled(b.dataset.ws, b.dataset.cancel, true, b)));
+  document.querySelectorAll('[data-restore]').forEach(b => b.addEventListener('click', () => setCancelled(b.dataset.ws, b.dataset.restore, false, b)));
+  const sel = document.getElementById('ws');
+  sel && sel.addEventListener('change', e => go('workshop', e.target.value));
+  const ws = DATA.workshops, idx = ws.findIndex(x => String(x.id) === String(current));
+  document.getElementById('prev')?.addEventListener('click', () => idx > 0 && go('workshop', ws[idx-1].id));
+  document.getElementById('next')?.addEventListener('click', () => idx < ws.length-1 && go('workshop', ws[idx+1].id));
+  // practical rows
+  document.querySelectorAll('.toggle').forEach(b => {
+    if (OPEN.has(b.dataset.key)) { b.setAttribute('aria-expanded', 'true'); document.querySelectorAll(`tr[data-parent="${b.dataset.key}"]`).forEach(r => r.hidden = false); }
+    b.addEventListener('click', () => {
+      const open = b.getAttribute('aria-expanded') !== 'true';
+      if (open) OPEN.add(b.dataset.key); else OPEN.delete(b.dataset.key);
+      b.setAttribute('aria-expanded', open);
+      document.querySelectorAll(`tr[data-parent="${b.dataset.key}"]`).forEach(r => r.hidden = !open);
+      const ea = document.getElementById('expand-all');
+      if (ea) { const keys = ea.dataset.keys.split(' '); ea.textContent = keys.every(k => OPEN.has(k)) ? 'Collapse all practicals' : 'Expand all practicals'; }
+    });
+  });
+  document.getElementById('expand-all')?.addEventListener('click', e => {
+    const keys = e.currentTarget.dataset.keys.split(' ');
+    const close = keys.every(k => OPEN.has(k));
+    keys.forEach(k => close ? OPEN.delete(k) : OPEN.add(k));
+    render();
+  });
+  // column highlight
+  document.querySelectorAll('[data-focus]').forEach(b => b.addEventListener('click', () => { FOCUS = FOCUS === b.dataset.focus ? null : b.dataset.focus; render(); }));
+  // follow-up filters
+  const on = (id, ev, fn) => document.getElementById(id)?.addEventListener(ev, fn);
+  on('fu-batch', 'change', e => { FU.batch = e.target.value; renderFollowUpList(); });
+  on('fu-since', 'change', e => { FU.since = e.target.value; renderFollowUpList(); });
+  on('fu-sort', 'change', e => { FU.sort = e.target.value; renderFollowUpList(); });
+  on('fu-q', 'input', e => { FU.q = e.target.value; renderFollowUpList(); });
+  on('fu-ns', 'change', e => { FU.nsOnly = e.target.checked; renderFollowUpList(); });
+  on('fu-mine', 'change', e => { FU.mineOnly = e.target.checked; renderFollowUpList(); });
+  on('fu-port', 'change', e => { FU.portOnly = e.target.checked; renderFollowUpList(); });
+  on('update-btn', 'click', openUpdate);
+  on('sign-out', 'click', () => FB.signOut());
+  paintRefresh();
+}
+// close an open ⋯ menu when clicking elsewhere or pressing Escape
+document.addEventListener('click', e => document.querySelectorAll('details.menu[open]').forEach(d => { if (!d.contains(e.target)) d.open = false; }));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('details.menu[open]').forEach(d => d.open = false); });
+
+function readHash(){
+  if (location.hash === '#follow-up') { VIEW = 'follow-up'; return; }
+  const h = (location.hash.match(/^#ws-(\d+)$/)||[])[1];
+  if (h && DATA.workshops.some(w => String(w.id)===h)) { VIEW = 'workshop'; current = h; }
+}
+if (window.FB) fbStart(); else window.addEventListener('fb-ready', fbStart, {once: true});
+window.addEventListener('hashchange', () => { if (!DATA) return; readHash(); render(); });
+</script>
+<script type="module">
+// Firebase (config values are public identifiers; the database rules decide who can read the data)
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
+import { getAuth, onAuthStateChanged, signInWithPopup, GoogleAuthProvider, signOut } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
+import { getDatabase, ref, onValue, set, remove, get } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js';
+const app = initializeApp({
+  apiKey: 'AIzaSyDRswXUiFUjtL4DyKbbT4aJQrIIkXqbLtk',
+  authDomain: 'uee-workshop-checklist.firebaseapp.com',
+  databaseURL: 'https://uee-workshop-checklist-default-rtdb.asia-southeast1.firebasedatabase.app',
+  projectId: 'uee-workshop-checklist',
+  appId: '1:875711872548:web:f31fcb9347c9bf14fae2b1'
+});
+const auth = getAuth(app), db = getDatabase(app);
+window.FB = {
+  ref: path => ref(db, path), onValue, set, remove, get,
+  onAuthStateChanged: cb => onAuthStateChanged(auth, cb),
+  signIn: () => signInWithPopup(auth, new GoogleAuthProvider()),
+  signOut: () => signOut(auth)
+};
+window.dispatchEvent(new Event('fb-ready'));
+</script>
+</body>
+</html>
