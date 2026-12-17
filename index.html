@@ -522,8 +522,10 @@ function learnerMenu(w, s){
 // the line under a learner's name: funding (CB / FFS …), then aXcelerate mobile and primary email
 function subLine(label, n){
   const L = (DATA && DATA.learners && DATA.learners[n]) || {};
+  const digits = (L.mob || '').replace(/[^\d+]/g, '');
+  const mob = /^04\d{8}$/.test(digits) ? digits.replace(/^(\d{4})(\d{3})(\d{3})$/, '$1 $2 $3') : L.mob;   // AU mobiles as 0412 345 678
   return [label ? esc(label) : '',
-    L.mob ? `<a class="ct" href="tel:${esc(L.mob.replace(/[^\d+]/g, ''))}">${esc(L.mob)}</a>` : '',
+    L.mob ? `<a class="ct" href="tel:${esc(digits)}">${esc(mob)}</a>` : '',
     L.em ? `<a class="ct" href="mailto:${esc(L.em)}">${esc(L.em)}</a>` : ''].filter(Boolean).join(' · ');
 }
 
