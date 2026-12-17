@@ -45,11 +45,20 @@ return (async () => {
     }
     return null;
   };
-  // contact page details table: "Mobile Phone:" and "Email:" (the primary email) rows
+  // contact page details table: "Mobile Phone:" and "Email:" (the primary email) rows.
+  // Some contacts also carry a hidden "Locate USI" modal (#locateUSIModal) with its own "Email:" row holding only a
+  // checkbox, and in the raw HTML it comes first, so skip it and take the first row that actually holds the value.
   const details = d => {
-    const cell = label => { const td = d && [...d.querySelectorAll('td')].find(c => clean(c.textContent) === label); return td && td.nextElementSibling; };
-    const mob = clean(cell('Mobile Phone:')?.textContent);
-    const em = (clean(cell('Email:')?.textContent).match(/[^\s@]+@[^\s@]+\.[^\s@]+/) || [''])[0];
+    const value = (label, re) => {
+      for (const td of d ? [...d.querySelectorAll('td')] : []) {
+        if (clean(td.textContent) !== label || td.closest('#locateUSIModal')) continue;
+        const m = clean(td.nextElementSibling?.textContent).match(re);
+        if (m) return m[0];
+      }
+      return '';
+    };
+    const mob = value('Mobile Phone:', /\S(.*\S)?/);
+    const em = value('Email:', /[^\s@]+@[^\s@]+\.[^\s@]+/);
     return { ...(mob ? { mob } : {}), ...(em ? { em } : {}) };
   };
   // signed in? the contact search page redirects to the login page otherwise
