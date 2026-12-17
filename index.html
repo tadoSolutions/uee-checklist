@@ -109,7 +109,9 @@ a{color:inherit}
 .lname{display:flex;flex-direction:column;line-height:1.25;min-width:0}
 .lname a{text-decoration:none;font-weight:500}
 .lname a:hover{text-decoration:underline}
-.lname small{color:var(--muted);font-size:.76rem}
+.lname small{color:var(--muted);font-size:.76rem;overflow-wrap:anywhere}
+.lname small a.ct{color:inherit;text-decoration:none;font-weight:400}
+.lname small a.ct:hover{color:var(--accent);text-decoration:underline}
 .prog{display:flex;flex-direction:column;gap:5px;width:100%;min-width:0}
 .bar{display:flex;flex:1 1 0;min-width:0;height:10px;border-radius:999px;overflow:hidden;background:var(--track)}
 .bar i{display:block;height:100%;flex:none}
@@ -517,6 +519,13 @@ function learnerMenu(w, s){
   if (!parts.length) return '';
   return `<details class="menu"><summary aria-label="More actions for ${esc(s.n)}">${DOTS}</summary><div class="pop">${parts.join('')}</div></details>`;
 }
+// the line under a learner's name: funding (CB / FFS …), then aXcelerate mobile and primary email
+function subLine(label, n){
+  const L = (DATA && DATA.learners && DATA.learners[n]) || {};
+  return [label ? esc(label) : '',
+    L.mob ? `<a class="ct" href="tel:${esc(L.mob.replace(/[^\d+]/g, ''))}">${esc(L.mob)}</a>` : '',
+    L.em ? `<a class="ct" href="mailto:${esc(L.em)}">${esc(L.em)}</a>` : ''].filter(Boolean).join(' · ');
+}
 
 function render(){
   if (VIEW === 'follow-up') return renderFollowUp();
@@ -554,7 +563,7 @@ function render(){
   if (!rec){
     html += `<section class="panel roster-only">
       <h2>Roster from the booking calendar</h2>
-      ${R.active.length ? '<ul class="roster">' + R.active.map(s=>`<li><span>${esc(s.n)}${s.q?` <span class="muted">(${esc(s.q)})</span>`:''}</span>${learnerMenu(w, s)}</li>`).join('') + '</ul>' : '<p class="muted">No students booked yet.</p>'}
+      ${R.active.length ? '<ul class="roster">' + R.active.map(s=>{ const sub = subLine(s.q, s.n); return `<li><span class="lname">${esc(s.n)}${sub?`<small>${sub}</small>`:''}</span>${learnerMenu(w, s)}</li>`; }).join('') + '</ul>' : '<p class="muted">No students booked yet.</p>'}
       <p class="muted">No AssessApp records for this cohort yet. To pull them, click the <b>Update checklist</b> bookmark on AssessApp and choose this workshop.</p>
     </section>` + cancelledPanel(w, R) + help();
     return paint(html);
@@ -619,7 +628,7 @@ function render(){
         const done = tot ? Math.round(100*c.ok/tot) : 0;
         const id = s.aa && s.aa[0];
         const extra = [['sub','submitted'],['ns','not satisfactory'],['ip','in progress'],['no','not started']].filter(([k]) => c[k]).map(([k,l]) => `<span class="t-${k==='no'?'':k}"><b>${c[k]}</b> ${l}</span>`).join('');
-        return `<div><span class="lname">${id?`<a href="${AA}/members/${id}/records" target="_blank" rel="noopener">${esc(s.n)}</a>`:esc(s.n)}<small>${esc(s.label || cal(s.n))}${!id?' <span class="notfound">· not in AssessApp</span>':''}</small></span></div>
+        return `<div><span class="lname">${id?`<a href="${AA}/members/${id}/records" target="_blank" rel="noopener">${esc(s.n)}</a>`:esc(s.n)}<small>${subLine(s.label || cal(s.n), s.n)}${!id?' <span class="notfound">· not in AssessApp</span>':''}</small></span></div>
         <div><div class="prog"><div class="barwrap"><div class="bar" role="img" aria-label="${c.ok} of ${tot} satisfactory">
           <i class="c-ok" style="width:${pct(c.ok)}%"></i><i class="c-sub" style="width:${pct(c.sub)}%"></i><i class="c-ns" style="width:${pct(c.ns)}%"></i><i class="c-ip" style="width:${pct(c.ip)}%"></i></div><b>${done}%</b></div>
           <div class="counts">${tot ? `<span class="t-ok"><b>${c.ok}</b>/${tot} satisfactory</span>${extra}` : '<span>No AssessApp records for this batch</span>'}</div></div></div>
@@ -814,7 +823,7 @@ function renderFollowUpList(){
   el.innerHTML = `<div class="fu-sum"><span><b>${rows.length}</b> learner${rows.length===1?'':'s'} · <b>${nUnits}</b> unfinished unit${nUnits===1?'':'s'}</span>
       ${rows.length ? `<button type="button" class="xbtn" id="fu-copy">Copy list</button>` : ''}</div>` +
     (rows.length ? `<div class="fu"><div class="h">Learner</div><div class="h">Last workshop with you</div><div class="h">Unfinished units</div>
-      ${rows.map(r => `<div><span class="lname"><a href="${AA}/members/${r.id}/records" target="_blank" rel="noopener">${esc(r.s.n)}</a><small>${esc(r.s.label||'')}</small></span>
+      ${rows.map(r => `<div><span class="lname"><a href="${AA}/members/${r.id}/records" target="_blank" rel="noopener">${esc(r.s.n)}</a><small>${subLine(r.s.label, r.s.n)}</small></span>
           ${r.next ? `<span class="booked">Booked again ${esc(fmtShort(r.next.start))}</span>` : ''}
           ${r.s.port ? `<span class="movedtag" title="${r.s.newCode ? 'Old UEE31220 assessments can no longer be completed; answers must be re-uploaded on the UEE31225 copies.' : 'Transferred to UEE31225 in aXcelerate, but AssessApp only has the old UEE31220 enrolment. Ask admin to add the new-code enrolment.'}">${r.s.newCode ? 'Moved to UEE31225' : 'UEE31225 missing in AssessApp'}</span>` : ''}</div>
         <div class="when"><button type="button" class="linkbtn" data-goto="${r.last.id}">${esc(batchName(r.last))} · ${esc(r.last.loc)}</button>
@@ -993,7 +1002,7 @@ function paintSheet(){
     <table class="src"><thead><tr><th>Click the bookmark on</th><th>Last read</th></tr></thead><tbody>
       ${row('assessapp', 'AssessApp', 'https://eim.assessapp.com/members', 'Progress, unit outcomes and porting. Pick one workshop (about a minute) or everyone (about 5 minutes).')}
       ${row('calendar', 'SharePoint calendar', 'https://eimtrainingptyltd.sharepoint.com/programs_and_courses/electrotechnology', 'Workshops and rosters. Run it first when bookings have changed.')}
-      ${row('axcelerate', 'aXcelerate', 'https://eim.app.axcelerate.com/', 'Unit results and trainer for the Follow-up list. Run it after AssessApp.')}
+      ${row('axcelerate', 'aXcelerate', 'https://eim.app.axcelerate.com/', 'Learners\' mobile and email, plus unit results and trainer for the Follow-up list. Run it after AssessApp.')}
     </tbody></table>
     <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
       <a class="bm" href="${bookmarkletHref()}" title="Drag me to the bookmarks bar">⟳ Update checklist</a>
@@ -1073,8 +1082,9 @@ async function axJob(){
   const [data, edits] = await Promise.all([readJSON('uee/data'), FB.get(FB.ref('uee/rosterEdits')).then(s => s.val() || {})]);
   if (!data) throw new Error('No checklist data yet: run AssessApp first.');
   loadData(data); EDITS = edits;
-  const out = {}; for (const r of followUpRows()) out[r.s.n] = r.s.axid || null;   // the Follow-up list exactly as the page shows it
-  return out;
+  const learners = {}; for (const r of followUpRows()) learners[r.s.n] = r.s.axid || null;   // the Follow-up list exactly as the page shows it
+  const contacts = {}; for (const L of Object.values(data.learners || {})) if (!(L.n in learners)) contacts[L.n] = L.axid || null;   // everyone else: mobile + email
+  return {learners, contacts};
 }
 async function hubRun(opts){
   hubBody('Starting…');
@@ -1082,7 +1092,7 @@ async function hubRun(opts){
     const code = await fetch('crawlers/' + HUB.step + '.js', {cache: 'no-cache'}).then(r => { if (!r.ok) throw new Error('crawler ' + r.status); return r.text(); });
     let job = {};
     if (HUB.step === 'assessapp') job = {...opts.job, noew: CONFIG.noew};
-    if (HUB.step === 'axcelerate') job = {learners: await axJob()};
+    if (HUB.step === 'axcelerate') job = await axJob();
     HUB.busy = true; HUB.P = null;
     await setStatus({state:'running', phase:'starting', done:0, total:0});
     hubSend({t:'uee-run', code, job, step: {site: HUB.step, partial: !!opts.partial, label: opts.label || ''}});
@@ -1117,9 +1127,9 @@ async function hubSave(r, P, step){
       await putJSON('uee/raw/assessapp', UEEBuild.mergeLearners(prev, r, step.partial));
       await putJSON('uee/raw/porting', UEEBuild.mergeLearners(prevP, r.porting || {learners: {}}, step.partial));
       note = `${step.label || (step.partial ? 'Some learners' : 'Everyone')} · ${Object.keys(r.learners).length} learners`;
-      if (!step.partial) next = 'Next (optional): aXcelerate, to refresh unit results for the Follow-up list.';
+      if (!step.partial) next = 'Next (optional): aXcelerate, for mobiles and emails and to refresh unit results for the Follow-up list.';
     } else {
-      await putJSON('uee/raw/axcelerate', UEEBuild.mergeLearners(await readJSON('uee/raw/axcelerate'), r, true));
+      await putJSON('uee/raw/axcelerate', UEEBuild.mergeAx(await readJSON('uee/raw/axcelerate'), r));
       note = Object.keys(r.learners).length + ' learners';
     }
     await FB.set(FB.ref('uee/meta/' + HUB.step), {at: now, note});

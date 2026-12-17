@@ -49,7 +49,11 @@
     }
     for (const [name, A] of Object.entries((raw.ax && raw.ax.learners) || {})) {
       const key = fix(name);
-      if (learners[key]) { learners[key].ax = A.ax || {}; learners[key].axid = A.cid; }
+      if (learners[key]) {
+        learners[key].ax = A.ax || {}; learners[key].axid = A.cid;
+        if (A.mob) learners[key].mob = A.mob;      // aXcelerate mobile phone
+        if (A.em) learners[key].em = A.em;         // aXcelerate primary email
+      }
     }
     const workshops = [], records = {};
     const clean = lst => {
@@ -91,6 +95,19 @@
     return out;
   }
 
-  const api = { BATCH_UNITS, isNote, makeAssessJob, buildData, mergeLearners };
+  // aXcelerate: learners read for contact details only keep the unit results of an earlier Follow-up read
+  function mergeAx(prev, next) {
+    const at = next.crawledAt || new Date().toISOString();
+    const learners = { ...((prev && prev.learners) || {}) };
+    for (const [n, L] of Object.entries(next.learners || {})) {
+      const old = learners[n] || {}, keep = {};
+      if (!L.ax && old.ax) keep.ax = old.ax;
+      if (!L.cid) ['cid', 'mob', 'em'].forEach(k => { if (old[k] != null) keep[k] = old[k]; });   // a failed lookup keeps what was known
+      learners[n] = { ...L, ...keep, at };
+    }
+    return { crawledAt: at, learners };
+  }
+
+  const api = { BATCH_UNITS, isNote, makeAssessJob, buildData, mergeLearners, mergeAx };
   if (typeof module === 'object' && module.exports) module.exports = api; else root.UEEBuild = api;
 })(typeof self !== 'undefined' ? self : this);

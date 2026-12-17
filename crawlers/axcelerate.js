@@ -1,9 +1,12 @@
 // Runs inside a signed-in aXcelerate tab (eim.app.axcelerate.com), started by the "Update checklist" bookmarklet.
 // Body of a function(job, P) that returns a promise.
-//   job = { learners: { "Correct Name": contactID | null } }   (null = search by name)
-// For each learner it reads every In Progress / Completed qualification's unit status page (rtoEnrolStatus.cfm)
+//   job = { learners: { "Correct Name": contactID | null },    Follow-up learners: units + contact details
+//           contacts: { "Correct Name": contactID | null } }   everyone else on the checklist: contact details only
+//   (null = search by name)
+// For each Follow-up learner it reads every In Progress / Completed qualification's unit status page (rtoEnrolStatus.cfm)
 // and keeps each unit's status and "Workshop Bookings" text (dates + trainer).
-// Returns { crawledAt, learners: { name: { cid, ax: { UNIT: { s, wb?, q } } } } }
+// For everyone it reads the mobile phone and primary email from the contact page.
+// Returns { crawledAt, learners: { name: { cid, mob?, em?, ax? } } }   (ax only for Follow-up learners)
 return (async () => {
   if (!/axcelerate\.com$/.test(location.hostname) || /^app\./.test(location.hostname)) throw new Error('Open aXcelerate (eim.app.axcelerate.com) signed in, and click the bookmark there.');
   const clean = s => (s || '').replace(/\s+/g, ' ').trim();
@@ -11,6 +14,7 @@ return (async () => {
   const norm = s => s.toLowerCase().normalize('NFD').replace(/[^a-z ]/g, '').trim();
   const frame = async src => { const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;left:-9999px;width:1300px;height:900px'; f.src = src; document.body.appendChild(f); await new Promise(r => { f.onload = r; setTimeout(r, 25000); }); return f; };
   const doc = f => { try { return f.contentDocument; } catch (e) { return null; } };
+  const CONTACT = cid => '/management/management2/contact_view.cfm?contactID=' + cid;
   const search = async (name) => {
     const last = name.split(' ').at(-1), first = norm(name).split(' ')[0];
     const f = await frame('/management/management2/ContactsResults.cfm?search=' + encodeURIComponent(last));
@@ -19,22 +23,38 @@ return (async () => {
     const hit = links.map(a => ({ n: clean(a.textContent), id: (a.getAttribute('href').match(/contactID=(\d+)/i) || [])[1] })).find(h => norm(h.n).includes(norm(last)) && norm(h.n).split(' ')[0].slice(0, 3) === first.slice(0, 3));
     f.remove(); return hit ? +hit.id : null;
   };
+  // contact page details table: "Mobile Phone:" and "Email:" (the primary email) rows
+  const details = d => {
+    const cell = label => { const td = d && [...d.querySelectorAll('td')].find(c => clean(c.textContent) === label); return td && td.nextElementSibling; };
+    const mob = clean(cell('Mobile Phone:')?.textContent);
+    const em = (clean(cell('Email:')?.textContent).match(/[^\s@]+@[^\s@]+\.[^\s@]+/) || [''])[0];
+    return { ...(mob ? { mob } : {}), ...(em ? { em } : {}) };
+  };
   // signed in? the contact search page redirects to the login page otherwise
   // (a redirect to the login site on app.axcelerate.com is cross-origin, so fetch either throws or ends elsewhere)
   let signedIn = false;
   try { const probe = await fetch('/management/management2/ContactsResults.cfm?search=zzzz', { credentials: 'include' }); signedIn = probe.ok && new URL(probe.url).hostname === location.hostname && !/\/auth\//.test(probe.url); } catch (e) {}
   if (!signedIn) throw new Error('Sign in to aXcelerate in this tab first.');
 
-  const JOB = job.learners || {};
-  P.phase = 'learners'; P.total = Object.keys(JOB).length; P.done = 0;
+  const FULL = job.learners || {}, CONTACTS = job.contacts || {};
+  const all = { ...CONTACTS, ...FULL };
+  P.phase = 'learners'; P.total = Object.keys(all).length; P.done = 0;
   const out = { crawledAt: new Date().toISOString(), learners: {} };
-  for (let [name, cid] of Object.entries(JOB)) {
-    const R = { cid, ax: {} };
+  for (let [name, cid] of Object.entries(all)) {
+    const full = Object.prototype.hasOwnProperty.call(FULL, name);
+    const R = { cid };
     try {
       if (!cid) R.cid = cid = await search(name);
-      if (cid) {
-        const f = await frame('/management/management2/contact_view.cfm?contactID=' + cid);
+      if (cid && !full) {
+        // contact details only: the contact page is server-rendered, so a plain fetch is enough
+        const html = await fetch(CONTACT(cid), { credentials: 'include' }).then(r => r.text());
+        Object.assign(R, details(new DOMParser().parseFromString(html, 'text/html')));
+      }
+      if (cid && full) {
+        R.ax = {};
+        const f = await frame(CONTACT(cid));
         const d = doc(f);
+        Object.assign(R, details(d));
         const enrols = (d ? [...d.querySelectorAll('a[href*="rtoEnrolStatus.cfm"]')] : []).map(a => ({ u: a.getAttribute('href'), st: clean(a.closest('tr')?.innerText), q: (clean(a.textContent).match(/UEE\d{5}/) || [''])[0] })).filter(e => /In Progress|Completed/.test(e.st) && !/Cancelled/.test(e.st));
         f.remove();
         for (const e of enrols) {
@@ -50,6 +70,7 @@ return (async () => {
           g.remove();
         }
       }
+      if (!cid) P.err.push(name + ': not found in aXcelerate');
     } catch (err) { P.err.push(name + ': ' + err); }
     out.learners[name] = R; P.done++;
   }
