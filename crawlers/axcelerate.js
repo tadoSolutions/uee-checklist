@@ -15,13 +15,35 @@ return (async () => {
   const frame = async src => { const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;left:-9999px;width:1300px;height:900px'; f.src = src; document.body.appendChild(f); await new Promise(r => { f.onload = r; setTimeout(r, 25000); }); return f; };
   const doc = f => { try { return f.contentDocument; } catch (e) { return null; } };
   const CONTACT = cid => '/management/management2/contact_view.cfm?contactID=' + cid;
-  const search = async (name) => {
-    const last = name.split(' ').at(-1), first = norm(name).split(' ')[0];
-    const f = await frame('/management/management2/ContactsResults.cfm?search=' + encodeURIComponent(last));
+  // aXcelerate's contact search matches the START of the given or family name (email and organisation anywhere),
+  // so the last word of a multi-part surname ("Di Bella", "Meldrum Harmon", "Dos Santos da Rosa") finds nothing.
+  const results = async q => {
+    const f = await frame('/management/management2/ContactsResults.cfm?search=' + encodeURIComponent(q));
     let links = [];
     for (let i = 0; i < 30; i++) { await wait(400); const d = doc(f); if (!d || !d.body) continue; links = [...d.querySelectorAll('a[href*="contactID="]')].filter(a => /contact_view/i.test(a.getAttribute('href'))); if (links.length || /No matching|No data/i.test(d.body.innerText)) break; }
-    const hit = links.map(a => ({ n: clean(a.textContent), id: (a.getAttribute('href').match(/contactID=(\d+)/i) || [])[1] })).find(h => norm(h.n).includes(norm(last)) && norm(h.n).split(' ')[0].slice(0, 3) === first.slice(0, 3));
-    f.remove(); return hit ? +hit.id : null;
+    const r = links.map(a => ({ n: clean(a.textContent), id: +(a.getAttribute('href').match(/contactID=(\d+)/i) || [])[1] }));
+    f.remove(); return r;
+  };
+  // full name as the contact page heads it (includes middle names, which the results list leaves out)
+  const fullName = async cid => {
+    const d = new DOMParser().parseFromString(await fetch(CONTACT(cid), { credentials: 'include' }).then(r => r.text()), 'text/html');
+    return clean((d.querySelector('h1, h2') || {}).textContent);
+  };
+  const search = async (name) => {
+    const words = norm(name).split(' '), first = words[0], last = words.at(-1);
+    const sameFirst = h => norm(h.n).split(' ')[0].slice(0, 3) === first.slice(0, 3);
+    // 1. by surname (most learners)
+    let hit = (await results(name.split(' ').at(-1))).find(h => sameFirst(h) && norm(h.n).includes(last));
+    if (hit) return hit.id;
+    // 2. by first name: multi-part surnames, or a calendar/AssessApp name that is given + middle name
+    const cands = (await results(name.split(' ')[0])).filter(sameFirst);
+    hit = cands.find(h => norm(h.n).split(' ').includes(last));
+    if (hit) return hit.id;
+    for (const h of cands.slice(0, 6)) {
+      const full = norm(await fullName(h.id)).split(' ');
+      if (words.every(w => full.includes(w))) return h.id;
+    }
+    return null;
   };
   // contact page details table: "Mobile Phone:" and "Email:" (the primary email) rows
   const details = d => {
